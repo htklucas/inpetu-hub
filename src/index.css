@@ -9,7 +9,7 @@ html {
 
 body {
   margin: 0;
-  background: #f6f8fc;
+  background: #f3f6fa;
 }
 
 /* Faixa branca atrás da área segura do topo (iPhone com notch), alinhada ao cabeçalho. */
@@ -19,5 +19,5 @@ body::before {
   inset: 0 0 auto;
   height: env(safe-area-inset-top, 0px);
   z-index: 10;
-  background: #fff;
+  background: #0a2a4f;
 }

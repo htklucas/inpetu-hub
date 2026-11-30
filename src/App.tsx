@@ -16,7 +16,6 @@
  *               Prestador carlos.menezes@servicos.com.br / prestador123
  * (já preenchidos nas telas de login). "Hoje" é simulado em 14/10/2026
  * (mude com VITE_HOJE_SIMULADO; um valor que não seja data, como "real", usa o relógio).
- *
  */
 import React, {
   useState,
@@ -30,36 +29,25 @@ import React, {
 } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   Briefcase,
   Building2,
   Calendar,
-  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
-  ClipboardList,
   Clock,
   History,
   Inbox,
-  Landmark,
   LifeBuoy,
-  Lock,
   LogOut,
   Mail,
-  MapPin,
   Pencil,
-  Phone,
   Plus,
   Search,
-  Send,
   Upload,
-  User,
-  Users,
   Wrench,
   X,
 } from 'lucide-react';
-
 
 /* ═════════════════════════════════════════════════════════════════════════════
    1 · TIPOS
@@ -294,12 +282,33 @@ function criarEstadoInicial(): Estado {
     {
       id: 'esp-aud', nome: 'Auditório Principal', tipo: 'Auditório', capacidade: 120,
       descricao: 'Palco, projeção e som para palestras, eventos e workshops abertos.',
-      recursos: ['Projetor', 'Som', 'Videoconferência'], ativo: true, arte: 'auditorio', fotos: [],
+      recursos: ['Projetor', 'Som', 'Videoconferência'], ativo: true, arte: 'auditorio', foto: '/espacos/auditorio01', fotos: [],
     },
     {
       id: 'esp-ino', nome: 'Sala Inovação', tipo: 'Sala de reuniões', capacidade: 12,
       descricao: 'Sala para workshops e reuniões de equipe, com TV e videoconferência.',
-      recursos: ['TV 55"', 'Quadro branco', 'Videoconferência'], ativo: true, arte: 'sala', fotos: [],
+      recursos: ['TV 55"', 'Quadro branco', 'Videoconferência'], ativo: true, arte: 'sala', foto: '/espacos/saladereunion', fotos: [],
+    },
+    // Espaços abaixo: capacidade, descrição e recursos são provisórios — ajuste aos dados reais do hub.
+    {
+      id: 'esp-cow', nome: 'Coworking', tipo: 'Coworking', capacidade: 20,
+      descricao: 'Área compartilhada de trabalho para empreendedores e equipes residentes.',
+      recursos: ['Wi-Fi dedicado', 'Ar-condicionado'], ativo: true, arte: 'generico', foto: '/espacos/coworking', fotos: [],
+    },
+    {
+      id: 'esp-vip', nome: 'Sala VIP', tipo: 'Sala de reuniões', capacidade: 8,
+      descricao: 'Sala reservada para reuniões executivas e recepção de convidados.',
+      recursos: ['TV 55"', 'Videoconferência', 'Ar-condicionado'], ativo: true, arte: 'sala', foto: '/espacos/salavip', fotos: [],
+    },
+    {
+      id: 'esp-mak', nome: 'Sala Maker', tipo: 'Laboratório', capacidade: 15,
+      descricao: 'Espaço de prototipagem e experimentação para projetos de inovação.',
+      recursos: ['Quadro branco', 'Wi-Fi dedicado'], ativo: true, arte: 'generico', foto: '/espacos/salamarker', fotos: [],
+    },
+    {
+      id: 'esp-pre', nome: 'Sala de Pré-incubação', tipo: 'Sala de reuniões', capacidade: 10,
+      descricao: 'Ambiente de apoio às equipes em fase de pré-incubação.',
+      recursos: ['Quadro branco', 'Wi-Fi dedicado'], ativo: true, arte: 'sala', foto: '/espacos/salapreincubacao', fotos: [],
     },
     {
       id: 'esp-men', nome: 'Sala Mentoria', tipo: 'Sala de mentoria', capacidade: 8,
@@ -443,7 +452,6 @@ function criarEstadoInicial(): Estado {
 // ── Datas e horas ────────────────────────────────────────────────────────────
 const pad2 = (n: number) => String(n).padStart(2, '0');
 const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const DIAS_LONGOS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
 
 function partesISO(iso: string): [number, number, number] {
   const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
@@ -585,7 +593,6 @@ function formatarTelefone(v: string): string {
   return `(${d.slice(0, 2)}) ${d.slice(2, meio)}-${d.slice(meio)}`;
 }
 const emailNorm = (v: string) => v.trim().toLowerCase();
-const primeiraLetraMaiuscula = (v: string) => (v ? v[0].toUpperCase() + v.slice(1) : v);
 
 // ── conflitos, disponibilidade e capacidade ─────────────
 interface Bloqueio {
@@ -827,11 +834,10 @@ function autenticar(
   return { ok: true, prestadorId: c.prestadorId, nome: p ? p.nome : 'Prestador' };
 }
 
-
 /* ═════════════════════════════════════════════════════════════════════════════
    4 · ESTADO GLOBAL (useReducer)
-   Toda mudança de status grava histórico e simula o e-mail ao solicitante
-. notificar() é só um aviso na tela — troque por uma API real.
+   Toda mudança de status grava histórico e simula o e-mail ao solicitante.
+   registrar() só mostra um aviso na tela — troque por uma API real.
    ═════════════════════════════════════════════════════════════════════════════ */
 
 type NovaReserva = Omit<Reserva, 'id' | 'status' | 'acimaCapacidade' | 'criadoEm' | 'confirmadaNaSessao' | 'motivoRecusa'>;
@@ -1089,7 +1095,6 @@ function useAvisoTemporario<T>(ms: number = 4000): [T | null, (v: T | null) => v
   return [valor, definir];
 }
 
-
 /* ═════════════════════════════════════════════════════════════════════════════
    5 · COMPONENTES DE UI — espelham a página "Components" do Figma
    (Botão/Primário, Botão/Secundário, Campo, Tag, Card Espaço, Header…).
@@ -1245,6 +1250,46 @@ right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-ins
 .ip-toast .ip-iconbtn{width:32px;height:32px;color:#fff}
 @keyframes ip-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ip-root *{transition:none!important;animation-duration:.01ms!important}}
+
+/* ═══ Tema institucional (UFSC · SENAI) ═══
+   Sobrescreve as cores acima. Para voltar ao visual anterior, basta apagar este bloco. */
+.ip-root{--ip-primary:#0b4a8f;--ip-primary-dark:#083a73;--ip-navy:#0a2a4f;--ip-accent:#2b8fd6;--ip-ring:11,74,143;
+--ip-soft:#e8f0f9;--ip-muted:#4f5f74;--ip-line:#dbe3ee;--ip-bg:#f3f6fa;--ip-ph:#dfe8f3;--ip-info-bd:#bcd0ea}
+
+/* botões e campos */
+.ip-btn-primary{box-shadow:0 1px 2px rgba(var(--ip-ring),.35),0 6px 14px -6px rgba(var(--ip-ring),.5)}
+.ip-btn-primary:hover:not(:disabled){box-shadow:0 1px 2px rgba(var(--ip-ring),.4),0 10px 20px -8px rgba(var(--ip-ring),.55)}
+.ip-input:focus{outline-color:rgba(var(--ip-ring),.28);box-shadow:0 0 0 4px rgba(var(--ip-ring),.12)}
+
+/* cabeçalho */
+.ip-header-bar{background:rgba(255,255,255,.95);border-top:3px solid var(--ip-navy)}
+.ip-logo{position:relative;border-radius:10px;background:linear-gradient(135deg,var(--ip-navy),var(--ip-primary));box-shadow:0 6px 14px -6px rgba(var(--ip-ring),.6)}
+.ip-logo::after{content:"";position:absolute;left:9px;right:9px;bottom:5px;height:3px;border-radius:2px;background:var(--ip-accent)}
+.ip-nav button.ip-nav-item[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--ip-primary)}
+
+/* hero da Home */
+.ip-hero-sec{color:#fff;background:radial-gradient(760px 320px at 92% -10%,rgba(43,143,214,.38),transparent 70%),linear-gradient(135deg,var(--ip-navy) 0%,var(--ip-primary) 100%)}
+.ip-hero-sec .ip-hero{color:#fff}
+.ip-hero-sec p{color:#d3e1f3}
+.ip-hero-grid{display:grid;gap:32px;align-items:center}
+@media(min-width:900px){.ip-hero-grid{grid-template-columns:1.1fr .9fr}}
+.ip-hero-foto{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:20px;border:1px solid rgba(255,255,255,.25);box-shadow:0 24px 60px -16px rgba(0,0,0,.5);background:rgba(255,255,255,.08)}
+
+/* cartões e ícones */
+.ip-card{border-radius:14px}
+.ip-card-lg{border-radius:18px;box-shadow:inset 0 3px 0 var(--ip-primary),var(--ip-sh2)}
+@media(hover:hover){.ip-card-lg:hover{box-shadow:inset 0 3px 0 var(--ip-primary),0 2px 4px rgba(15,27,46,.04),0 18px 40px -12px rgba(15,27,46,.2)}}
+.ip-icone{border-radius:12px;background:linear-gradient(135deg,var(--ip-soft),#d6e4f5)}
+
+/* fotos dos espaços */
+.ip-foto{height:150px}
+@media(min-width:640px){.ip-foto{width:224px}}
+.ip-foto img{display:block;transition:transform .5s ease}
+@media(hover:hover){.ip-card:hover .ip-foto img{transform:scale(1.05)}}
+
+/* rodapé */
+.ip-footer{background:var(--ip-navy);border-top:3px solid var(--ip-primary);color:#c5d4e8}
+.ip-footer .text-ip-muted{color:#c5d4e8}
 `;
 
 // ── Ícones de estado desenhados à mão (independem da versão do lucide-react) ──
@@ -1641,9 +1686,17 @@ function Passos({ atual, itens }: { atual: number; itens: string[] }) {
 }
 
 // ── Foto do espaço: ilustração própria (os links do Figma expiram — premissa 9) ──
+/** Extensões testadas, em ordem, quando a foto é informada sem extensão (ex.: '/espacos/coworking'). */
+const EXTENSOES_FOTO = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
+
 function FotoEspaco({ espaco }: { espaco: Espaco }) {
-  if (espaco.foto) {
-    return <img src={espaco.foto} alt={`Foto: ${espaco.nome}`} className="h-full w-full object-cover" />;
+  const base = espaco.foto;
+  const [falhas, setFalhas] = useState<{ base?: string; n: number }>({ n: 0 });
+  const n = falhas.base === base ? falhas.n : 0;
+  const temExtensao = !!base && /\.[a-z0-9]{3,4}$/i.test(base);
+  const src = !base ? null : temExtensao ? (n === 0 ? base : null) : n < EXTENSOES_FOTO.length ? `${base}.${EXTENSOES_FOTO[n]}` : null;
+  if (src) {
+    return <img src={src} alt={`Foto: ${espaco.nome}`} loading="lazy" onError={() => setFalhas({ base, n: n + 1 })} className="h-full w-full object-cover" />;
   }
   return (
     <svg viewBox="0 0 200 140" className="h-full w-full" role="img" aria-label={`Ilustração: ${espaco.nome}`} preserveAspectRatio="xMidYMid slice">
@@ -1856,7 +1909,6 @@ function Toasts() {
   );
 }
 
-
 /* ═════════════════════════════════════════════════════════════════════════════
    6 · TELAS DO VISITANTE (público, sem login)
    H Home · 1 → 1b → 2 → 3 (reserva) · V4 → V4b → V5 (visita) · V6 → V7 (chamado)
@@ -1963,6 +2015,7 @@ function Confirmacao({
 /* ── H · Home ───────────────────────────────────────────────────────────────── */
 
 function Home({ irPara }: { irPara: (t: TelaVisitante) => void }) {
+  const [semFotoHero, setSemFotoHero] = useState(false);
   const servicos = [
     {
       icone: <Calendar size={22} aria-hidden="true" />,
@@ -1992,9 +2045,12 @@ function Home({ irPara }: { irPara: (t: TelaVisitante) => void }) {
   return (
     <div>
       <section className="ip-hero-sec ip-gutter">
-        <div className="ip-wrap py-14 sm:py-24">
-          <h1 className="ip-hero max-w-3xl">Reserve espaços, agende visitas e peça suporte no InPETU hub</h1>
-          <p className="mt-5 max-w-2xl text-lg text-ip-muted">Sem criar conta: escolha o serviço, preencha seus dados e acompanhe a resposta por e-mail.</p>
+        <div className={`ip-wrap py-14 sm:py-20 ${semFotoHero ? '' : 'ip-hero-grid'}`}>
+          <div>
+            <h1 className="ip-hero max-w-3xl">Reserve espaços e agende visitas técnicas no InPETU hub</h1>
+            <p className="mt-5 max-w-2xl text-lg text-ip-muted">Sem criar conta: escolha o serviço, preencha seus dados e acompanhe a resposta por e-mail.</p>
+          </div>
+          {!semFotoHero && <img src="/hub/capa.jpg" alt="Ambiente do InPETU hub" className="ip-hero-foto" onError={() => setSemFotoHero(true)} />}
         </div>
       </section>
       <div className="ip-gutter">
@@ -2843,7 +2899,6 @@ function AreaVisitante({
       return <Home irPara={irPara} />;
   }
 }
-
 
 /* ═════════════════════════════════════════════════════════════════════════════
    7 · TELAS DO GESTOR (login restrito)
@@ -4176,7 +4231,6 @@ function AreaGestor({ aba }: { aba: AbaGestor }) {
   }
 }
 
-
 /* ═════════════════════════════════════════════════════════════════════════════
    8 · TELAS DO PRESTADOR (login restrito)
    P0 Login · P1 Meus chamados · P2 Atualizar status (ModalStatus) · P3 aviso
@@ -4288,7 +4342,6 @@ function PrestadorChamados() {
     </Pagina>
   );
 }
-
 
 /* ═════════════════════════════════════════════════════════════════════════════
    9 · APP — cabeçalho global, sessões e roteamento
@@ -4459,7 +4512,11 @@ export default function App() {
           {perfil === 'prestador' && (estado.sessao.prestadorId ? <PrestadorChamados /> : <PrestadorLogin onSucesso={() => undefined} />)}
         </main>
         <footer className="ip-footer ip-gutter">
-          <div className="ip-wrap ip-t13 py-10 text-ip-muted">InPETU hub · protótipo de demonstração com dados fictícios. Nada é enviado: e-mails e relatórios são simulados.</div>
+          <div className="ip-wrap ip-t13 flex flex-col gap-1.5 py-10 text-ip-muted">
+            <p className="text-sm font-semibold text-white">InPETU hub</p>
+            <p>Centro de Inovação, Pesquisa, Empreendedorismo e Tecnologia da UFSC · Sapiens Parque, Florianópolis</p>
+            <p>Protótipo de demonstração com dados fictícios, desenvolvido no Projeto Aplicado I da Faculdade de Tecnologia SENAI. Nada é enviado: e-mails e relatórios são simulados.</p>
+          </div>
         </footer>
         <Toasts />
       </div>
