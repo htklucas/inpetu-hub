@@ -3,16 +3,56 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="InPETU Hub: reserva de espaços, visitas técnicas e chamados, com as áreas do Gestor e do Prestador." />
-    <meta name="theme-color" content="#0a2a4f" />
-    <title>InPETU Hub</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <meta name="description" content="Reserve auditório, salas de reunião e coworking, agende visitas técnicas e abra chamados no InPETU hub, o Centro de Inovação, Pesquisa, Empreendedorismo e Tecnologia da UFSC." />
+
+    <!-- Indexação: o site é público (nada de noindex). Canonical e verificação do Search Console entram no build (vite.config.ts). -->
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <meta name="google-site-verification" content="__GSC_CODE__" />
+
+    <!-- Compartilhamento (Open Graph / Twitter). __SITE_URL__ vira o endereço do site no build (ver vite.config.ts). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:site_name" content="InPETU hub" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="InPETU hub | Reserva de espaços, visitas técnicas e chamados" />
+    <meta property="og:description" content="Reserve espaços, agende visitas técnicas e abra chamados no InPETU hub, Centro de Inovação, Pesquisa, Empreendedorismo e Tecnologia da UFSC." />
+    <meta property="og:image" content="__SITE_URL__/brand/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logotipo InPETU hub sobre fundo azul-marinho" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="InPETU hub | Reserva de espaços, visitas técnicas e chamados" />
+    <meta name="twitter:description" content="Reserve espaços, agende visitas técnicas e abra chamados no InPETU hub." />
+    <meta name="twitter:image" content="__SITE_URL__/brand/og-image.png" />
+    <title>InPETU hub | Reserva de espaços, visitas técnicas e chamados</title>
+
+    <!-- Tema: o navegador decide, salvo escolha manual. Este script roda antes da 1ª pintura (sem "piscar"). -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181f37" media="(prefers-color-scheme: dark)" />
+    <script src="/tema-init.js"></script>
+
+    <!-- Ícones e manifesto (gerados do logo original em public/brand) -->
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/brand/icone-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Fontes próprias (src/styles/fonts.css): pré-carrega o título (Plus Jakarta Sans) e o texto (Lato 400) do 1º desenho -->
+    <link rel="preload" href="/src/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Carregamento: some quando o React monta. Estilos em src/styles/app.css (.ip-splash). -->
+      <div class="ip-splash" role="status">
+        <img src="/brand/favicon.svg" width="72" height="72" alt="" />
+        <span class="ip-sr">Carregando InPETU hub…</span>
+      </div>
+    </div>
     <noscript>Este site precisa de JavaScript para funcionar.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

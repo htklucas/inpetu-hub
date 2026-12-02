@@ -5,10 +5,22 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Aplicação de página única: qualquer caminho que não seja um arquivo real devolve o index.html.
+# Rotas dos documentos legais: cada uma tem o seu HTML estático (gerado no build, com metatags próprias).
+# O "200" reescreve sem redirecionar, então a URL e o canonical continuam sem barra final.
+# Não há mais coringa "/*" → index.html: caminho inexistente cai no 404.html de verdade (status 404, sem soft-404).
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/privacidade"
+  to = "/privacidade/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/termos"
+  to = "/termos/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/cancelamento"
+  to = "/cancelamento/index.html"
   status = 200
 
 # Arquivos em /assets têm hash no nome, então podem ficar em cache por um ano.
@@ -17,8 +29,37 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Logos e fotos das salas ficam em /brand e /espacos com nome fixo (sem hash): uma semana de cache,
+# e o navegador ainda pode servir a cópia antiga enquanto busca a nova.
+[[headers]]
+  for = "/brand/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/espacos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=86400"
+
+# Segurança (LGPD Art. 46 e 49): política de conteúdo restrita ao próprio site (nenhum script, fonte ou imagem
+# de terceiros é permitido, então um rastreador não entra por engano), HTTPS forçado e recursos sensíveis do
+# navegador desligados. Os domínios do Google (googletagmanager.com, google-analytics.com) estão liberados SÓ para o
+# GA4, que o app carrega apenas se VITE_GA4_MEASUREMENT_ID existir E o visitante aceitar "Analíticos". Sem GA4, remova
+# esses domínios para deixar a política 100% restrita ao próprio site. Outra ferramenta externa: inclua o domínio dela
+# aqui E registre-a em src/privacy/consentimento.ts.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"

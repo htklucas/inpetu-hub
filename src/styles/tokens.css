@@ -1,0 +1,206 @@
+/* ═════════════════════════════════════════════════════════════════════════════
+   Tokens de tema (claro / escuro) — identidade oficial do InPETU hub
+   ─────────────────────────────────────────────────────────────────────────────
+   Extraídos do site oficial (inpetuhub.sites.ufsc.br) e dos SVGs oficiais:
+     azul #0077CC · azul-marinho #181F37 · off-white #FAFAFA · azul-escuro #02569A · azul-claro #70B0DD · ciano #00C3FF
+   Toda cor do app vem daqui, por nome semântico (--ip-surface, --ip-ink…), nunca por valor.
+   Resolução: sem escolha manual segue o navegador (prefers-color-scheme); <html data-theme="light"|"dark"> vence.
+   O bloco escuro aparece duas vezes (media query + atributo): CSS puro não tem "ou" entre os dois.
+   Contrastes conferidos: texto ≥ 4.5:1, ícones e bordas de campo ≥ 3:1.
+   Desvios do site oficial, de propósito, por acessibilidade: o hover #00C3FF do menu (1,9:1 sobre #FAFAFA) e o
+   #73859F como texto (3,7:1) não passam no AA; o ciano fica só em realces e o texto usa #02569A / #666.
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  color-scheme: light;
+
+  /* forma e movimento (iguais nos dois temas; valores do site oficial) */
+  --ip-r-xs: 8px;   /* botões e campos */
+  --ip-r-sm: 12px;  /* cartões internos, fotos dentro de cartões */
+  --ip-r-md: 16px;  /* avisos e caixas */
+  --ip-r-lg: 24px;  /* cartões, modais e imagens */
+  --ip-t: 0.2s ease-in-out;
+
+  /* marca */
+  --ip-primary: #0077cc;       /* fundo de botão, bordas e estado ativo (texto branco por cima: 4,7:1) */
+  --ip-primary-dark: #02569a;  /* hover do botão primário */
+  --ip-link: #02569a;          /* texto azul sobre superfície clara (≥ 6:1, inclusive sobre o azul suave) */
+  --ip-nav-hover: #0077cc;     /* menu em hover: azul da marca, um tom mais claro que o link (4,7:1 sobre o cabeçalho) */
+  --ip-focus: #0077cc;
+  --ip-hero-start: #0077cc;    /* topo do gradiente do hero */
+  --ip-hero-end: #181f37;
+  --ip-footer-bg: #ffffff;     /* rodapé claro no tema branco; no escuro é o #222 do site oficial */
+  --ip-footer-ink: #1c1c1c;
+  --ip-footer-line: #e6e6e6;
+  --ip-ring: 0, 119, 204;      /* R,G,B do anel de foco/sombra do botão */
+
+  /* texto */
+  --ip-heading: #181f37;
+  --ip-ink: #1c1c1c;
+  --ip-muted: #666666;
+  --ip-placeholder: #757575;
+
+  /* superfícies */
+  --ip-bg: #fafafa;
+  --ip-surface: #ffffff;
+  --ip-surface-hover: #f1f6fa;
+  --ip-field-bg: #ffffff;      /* fundo dos campos (no escuro, mais fundo que o cartão) */
+  --ip-soft: #e6f2fb;
+  --ip-soft-2: #cce4f5;
+  --ip-ph: #e6eef4;
+  --ip-header-bg: #fafafa;
+  --ip-toast-bg: #181f37;
+  --ip-toast-ink: #fafafa;
+  --ip-overlay: rgba(24, 31, 55, 0.6);
+
+  /* linhas e controles */
+  --ip-line: #e6e6e6;
+  --ip-line-strong: #d8d8d8;
+  --ip-line-hover: #73859f;
+  --ip-hover: rgba(24, 31, 55, 0.06);
+  --ip-neutral-bg: #eef0f3;
+  --ip-neutral-bar: #73859f;
+  --ip-track: #e6e6e6;
+  --ip-switch-off: #73859f;
+
+  /* estados */
+  --ip-ok: #1e8e5a;
+  --ip-ok-ink: #16754b;
+  --ip-ok-bg: #e6f6ee;
+  --ip-ok-bd: #b9e3cd;
+  --ip-warn: #8a5a00;
+  --ip-warn-bg: #fff4db;
+  --ip-warn-bd: #f1d89b;
+  --ip-warn-bar: #d9a21b;
+  --ip-bad: #b3261e;
+  --ip-bad-ink: #b3261e;
+  --ip-bad-hover: #8f1d17;
+  --ip-bad-bg: #fdecea;
+  --ip-bad-bd: #f0bcb7;
+  --ip-bad-field: #fffafa;
+  --ip-info-bd: #b3d5ee;
+
+  /* sombras (valores do site oficial) */
+  --ip-sh1: 0 2px 5px rgba(0, 0, 0, 0.1);
+  --ip-sh2: 0 12px 18px -6px rgba(0, 0, 0, 0.12);
+  --ip-sh-hover: 0 4px 24px rgba(0, 0, 0, 0.08), 0 12px 18px -6px rgba(0, 0, 0, 0.12);
+
+  /* logo oficial: "InPETU" na tinta do tema; "hub" sempre no azul da marca */
+  --ip-logo-ink: #181f37;
+  --ip-logo-blue: #0077cc;
+
+  /* seta dos <select> */
+  --ip-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ip-primary: #0077cc;
+    --ip-primary-dark: #02569a;
+    --ip-link: #52b7ff;
+    --ip-nav-hover: #8ccfff;
+    --ip-focus: #52b7ff;
+    --ip-hero-start: #1b578b;
+    --ip-hero-end: #16222f;
+    --ip-footer-bg: #222222;
+    --ip-footer-ink: #ffffff;
+    --ip-footer-line: #333a40;
+    --ip-heading: #e8e6e3;
+    --ip-ink: #e8e6e3;
+    --ip-muted: #a39b90;
+    --ip-placeholder: #918e88;
+    --ip-bg: #1a1c1e;
+    --ip-surface: #202324;
+    --ip-surface-hover: #282c2e;
+    --ip-field-bg: #181a1b;
+    --ip-soft: #16314b;
+    --ip-soft-2: #1b4670;
+    --ip-ph: #25292b;
+    --ip-header-bg: #1c1e1f;
+    --ip-toast-bg: #2c3236;
+    --ip-toast-ink: #e8e6e3;
+    --ip-overlay: rgba(0, 0, 0, 0.72);
+    --ip-line: #2b3540;
+    --ip-line-strong: #364453;
+    --ip-line-hover: #56697d;
+    --ip-hover: rgba(232, 230, 227, 0.07);
+    --ip-neutral-bg: #262a2c;
+    --ip-track: #2a2f32;
+    --ip-switch-off: #5d646a;
+    --ip-info-bd: #215483;
+    --ip-sh1: 0 2px 5px rgba(0, 0, 0, 0.4);
+    --ip-sh2: 0 12px 18px -6px rgba(0, 0, 0, 0.55);
+    --ip-sh-hover: 0 4px 24px rgba(0, 0, 0, 0.45), 0 12px 18px -6px rgba(0, 0, 0, 0.55);
+    --ip-logo-ink: #fafafa;
+    --ip-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a39b90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --ip-ok: #26955f;
+    --ip-ok-ink: #6fdca9;
+    --ip-ok-bg: #12332a;
+    --ip-ok-bd: #1f5c45;
+    --ip-warn: #f4c76a;
+    --ip-warn-bg: #33280f;
+    --ip-warn-bd: #6a5320;
+    --ip-bad: #c9362d;
+    --ip-bad-ink: #ff9a92;
+    --ip-bad-hover: #ac2a22;
+    --ip-bad-bg: #3a1a1c;
+    --ip-bad-bd: #7a3030;
+    --ip-bad-field: #2a1719;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ip-primary: #0077cc;
+  --ip-primary-dark: #02569a;
+  --ip-link: #52b7ff;
+  --ip-nav-hover: #8ccfff;
+  --ip-focus: #52b7ff;
+  --ip-hero-start: #1b578b;
+  --ip-hero-end: #16222f;
+  --ip-footer-bg: #222222;
+  --ip-footer-ink: #ffffff;
+  --ip-footer-line: #333a40;
+  --ip-heading: #e8e6e3;
+  --ip-ink: #e8e6e3;
+  --ip-muted: #a39b90;
+  --ip-placeholder: #918e88;
+  --ip-bg: #1a1c1e;
+  --ip-surface: #202324;
+  --ip-surface-hover: #282c2e;
+  --ip-field-bg: #181a1b;
+  --ip-soft: #16314b;
+  --ip-soft-2: #1b4670;
+  --ip-ph: #25292b;
+  --ip-header-bg: #1c1e1f;
+  --ip-toast-bg: #2c3236;
+  --ip-toast-ink: #e8e6e3;
+  --ip-overlay: rgba(0, 0, 0, 0.72);
+  --ip-line: #2b3540;
+  --ip-line-strong: #364453;
+  --ip-line-hover: #56697d;
+  --ip-hover: rgba(232, 230, 227, 0.07);
+  --ip-neutral-bg: #262a2c;
+  --ip-track: #2a2f32;
+  --ip-switch-off: #5d646a;
+  --ip-info-bd: #215483;
+  --ip-sh1: 0 2px 5px rgba(0, 0, 0, 0.4);
+  --ip-sh2: 0 12px 18px -6px rgba(0, 0, 0, 0.55);
+  --ip-sh-hover: 0 4px 24px rgba(0, 0, 0, 0.45), 0 12px 18px -6px rgba(0, 0, 0, 0.55);
+  --ip-logo-ink: #fafafa;
+  --ip-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a39b90' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --ip-ok: #26955f;
+  --ip-ok-ink: #6fdca9;
+  --ip-ok-bg: #12332a;
+  --ip-ok-bd: #1f5c45;
+  --ip-warn: #f4c76a;
+  --ip-warn-bg: #33280f;
+  --ip-warn-bd: #6a5320;
+  --ip-bad: #c9362d;
+  --ip-bad-ink: #ff9a92;
+  --ip-bad-hover: #ac2a22;
+  --ip-bad-bg: #3a1a1c;
+  --ip-bad-bd: #7a3030;
+  --ip-bad-field: #2a1719;
+}

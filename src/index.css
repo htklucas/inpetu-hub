@@ -1,23 +1,7 @@
 @import "tailwindcss";
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
+@import "./styles/app.css";
 
-/* O componente usa só utilitários básicos do Tailwind; o resto do visual fica na constante ESTILOS do App.tsx. */
-@source "./App.tsx";
-
-html {
-  scroll-padding-top: 6.25rem;
-}
-
-body {
-  margin: 0;
-  background: #f3f6fa;
-}
-
-/* Faixa branca atrás da área segura do topo (iPhone com notch), alinhada ao cabeçalho. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  height: env(safe-area-inset-top, 0px);
-  z-index: 10;
-  background: #0a2a4f;
-}
+/* Tailwind: só utilitários básicos de layout/tipografia; cores e componentes ficam em src/styles. */
+@source "./**/*.{ts,tsx}";

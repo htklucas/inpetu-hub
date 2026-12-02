@@ -1,0 +1,342 @@
+/* ═════════════════════════════════════════════════════════════════════════════
+   Componentes do InPETU hub (antes a constante ESTILOS dentro do App.tsx).
+   Cores: somente tokens de tokens.css. Animações: só transform/opacity (e cor, em elementos pequenos).
+   ═════════════════════════════════════════════════════════════════════════════ */
+
+html {
+  scroll-padding-top: 6.25rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ip-bg);
+  color: var(--ip-ink);
+}
+/* Faixa atrás da área segura do topo (iPhone com notch), alinhada ao cabeçalho. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--ip-header-bg);
+}
+
+.ip-root {
+  --g: 16px;
+  /* Tipografia da marca: títulos em Plus Jakarta Sans, apoio (texto, botões, campos) em Lato. */
+  --ip-font-titulo: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --ip-font-texto: 'Lato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-family: var(--ip-font-texto);
+  color: var(--ip-ink);
+  background: var(--ip-bg);
+  font-size: 16px;
+  line-height: 1.65;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip; /* nunca deixa surgir rolagem horizontal da página */
+  -webkit-font-smoothing: antialiased;
+}
+.ip-root > main { flex: 1 0 auto; }
+.ip-root h1, .ip-root h2, .ip-root h3, .ip-root h4, .ip-root h5, .ip-root h6,
+.ip-h1, .ip-h2, .ip-h2-lg, .ip-hero, .ip-sec { font-family: var(--ip-font-titulo); color: var(--ip-heading); }
+@media (min-width: 768px) { .ip-root { --g: 32px; } }
+@media (min-width: 1024px) { .ip-root { --g: 48px; } }
+.ip-root *, .ip-root *::before, .ip-root *::after { box-sizing: border-box; }
+.ip-root button, .ip-root input, .ip-root select, .ip-root textarea { font-family: inherit; }
+.ip-root :focus-visible { outline: 2px solid var(--ip-focus); outline-offset: 2px; }
+.ip-root h1[tabindex="-1"]:focus { outline: none; }
+.ip-root img { max-width: 100%; }
+.ip-gutter { padding-left: max(var(--g), env(safe-area-inset-left, 0px)); padding-right: max(var(--g), env(safe-area-inset-right, 0px)); }
+.ip-wrap { width: 100%; max-width: 1344px; margin-left: auto; margin-right: auto; }
+.ip-aside { width: 100%; }
+@media (min-width: 1024px) { .ip-aside { width: 360px; flex: none; } }
+.ip-cols { display: flex; flex-direction: column; gap: 24px; }
+@media (min-width: 1024px) { .ip-cols { flex-direction: row; gap: 32px; align-items: flex-start; } .ip-cols > .ip-main { flex: 1; min-width: 0; } }
+
+/* cores (classes usadas no JSX) */
+.text-ip-ink { color: var(--ip-ink); } .text-ip-muted { color: var(--ip-muted); } .text-ip-primary { color: var(--ip-link); }
+.text-ip-warn { color: var(--ip-warn); } .text-ip-bad { color: var(--ip-bad-ink); }
+.bg-ip-soft { background-color: var(--ip-soft); } .bg-ip-bg { background-color: var(--ip-bg); }
+.bg-ip-surface { background-color: var(--ip-surface); } 
+
+.border-ip-line { border-color: var(--ip-line); } 
+
+/* tipografia fluida */
+.ip-h1 { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+.ip-h2 { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+.ip-h2-lg { font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; margin: 0; }
+.ip-hero { font-size: clamp(2rem, 5.6vw, 3.25rem); line-height: 1.08; font-weight: 800; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
+.ip-t13 { font-size: 13px; line-height: 1.45; }
+.ip-sec { font-size: clamp(1.3rem, 1.1rem + .7vw, 1.5rem); line-height: 1.3; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+
+/* botões */
+.ip-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 22px; border-radius: var(--ip-r-xs); border: 2px solid transparent;
+  font-size: 15px; line-height: 20px; font-weight: 700; cursor: pointer; white-space: nowrap; text-decoration: none; touch-action: manipulation;
+  transition: background-color .2s ease-in-out, border-color .2s ease-in-out, color .2s ease-in-out, transform .2s ease-in-out; }
+.ip-btn:active:not(:disabled) { transform: translateY(1px); }
+.ip-btn:disabled { opacity: .4; cursor: not-allowed; }
+.ip-btn-sm { min-height: 40px; padding: 8px 16px; border-radius: var(--ip-r-xs); }
+.ip-btn-primary { background: var(--ip-primary); border-color: var(--ip-primary); color: #fff; box-shadow: var(--ip-sh1); }
+.ip-btn-primary:hover:not(:disabled) { background: var(--ip-primary-dark); border-color: var(--ip-primary-dark); }
+.ip-btn-secondary { background: transparent; color: var(--ip-link); border-color: var(--ip-primary); }
+.ip-btn-secondary:hover:not(:disabled) { background: var(--ip-soft); border-color: var(--ip-primary-dark); }
+.ip-btn-danger { background: var(--ip-bad); color: #fff; border-color: var(--ip-bad); box-shadow: var(--ip-sh1); }
+.ip-btn-danger:hover:not(:disabled) { background: var(--ip-bad-hover); border-color: var(--ip-bad-hover); }
+.ip-btn-ghost { background: transparent; color: var(--ip-link); padding-left: 10px; padding-right: 10px; }
+.ip-btn-ghost:hover:not(:disabled) { background: var(--ip-soft); }
+.ip-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; transition: background-color .2s ease-in-out; }
+.ip-iconbtn:hover { background: var(--ip-hover); }
+.ip-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ip-rot .7s linear infinite; }
+@keyframes ip-rot { to { transform: rotate(360deg); } }
+/* alvos de toque confortáveis (44 px) em telas por toque */
+/* alvos de toque (44 px) no celular: regra final, no fim do arquivo, para vencer as de cada componente */
+
+/* campos */
+.ip-input { display: block; width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid var(--ip-line-strong); border-radius: var(--ip-r-xs); box-shadow: none;
+  transition: border-color .2s ease-in-out, box-shadow .2s ease-in-out; background: var(--ip-field-bg); color: var(--ip-ink); font-size: 16px; line-height: 20px; }
+@media (min-width: 768px) { .ip-input { font-size: 14px; } } /* 16 px no celular evita o zoom automático do iOS ao focar */
+.ip-input::placeholder { color: var(--ip-placeholder); }
+.ip-input:hover:not(:disabled) { border-color: var(--ip-line-hover); }
+.ip-input:focus { border-color: var(--ip-focus); outline: 2px solid rgba(var(--ip-ring), .28); outline-offset: 0; box-shadow: 0 0 0 4px rgba(var(--ip-ring), .12); }
+.ip-input[aria-invalid="true"] { border-color: var(--ip-bad-ink); background: var(--ip-bad-field); }
+.ip-input:disabled { background: var(--ip-bg); color: var(--ip-muted); }
+textarea.ip-input { min-height: 96px; resize: vertical; }
+select.ip-input { appearance: none; -webkit-appearance: none; padding-right: 38px; background-repeat: no-repeat; background-position: right 12px center; background-image: var(--ip-select-arrow); }
+
+/* tags e alertas */
+.ip-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.ip-tag-ok { background: var(--ip-ok-bg); color: var(--ip-ok-ink); }
+.ip-tag-aviso { background: var(--ip-warn-bg); color: var(--ip-warn); }
+.ip-tag-erro { background: var(--ip-bad-bg); color: var(--ip-bad-ink); }
+.ip-tag-info { background: var(--ip-soft); color: var(--ip-link); }
+.ip-tag-neutro { background: var(--ip-neutral-bg); color: var(--ip-muted); }
+.ip-alert { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; border-radius: var(--ip-r-md); border: 1px solid; }
+.ip-alert-ok { background: var(--ip-ok-bg); border-color: var(--ip-ok-bd); color: var(--ip-ok-ink); }
+.ip-alert-aviso { background: var(--ip-warn-bg); border-color: var(--ip-warn-bd); color: var(--ip-warn); }
+.ip-alert-erro { background: var(--ip-bad-bg); border-color: var(--ip-bad-bd); color: var(--ip-bad-ink); }
+.ip-alert-info { background: var(--ip-soft); border-color: var(--ip-info-bd); color: var(--ip-link); }
+
+/* cartões, chips, passos */
+.ip-card { background: var(--ip-surface); border: 1px solid var(--ip-line); border-radius: var(--ip-r-lg); box-shadow: var(--ip-sh1); }
+.ip-card-destaque { border-color: var(--ip-primary); box-shadow: 0 0 0 1px var(--ip-primary), var(--ip-sh2); }
+/* Cartão grande: a elevação no hover vem de uma sombra pré-pintada que só muda de opacidade
+   (transform + opacity ficam na GPU; animar box-shadow repintaria o cartão a cada quadro). */
+.ip-card-lg { position: relative; border-radius: var(--ip-r-lg); box-shadow: inset 0 3px 0 var(--ip-primary), var(--ip-sh2); transition: transform var(--ip-t); }
+.ip-card-lg::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: var(--ip-sh-hover); opacity: 0; transition: opacity var(--ip-t); }
+@media (hover: hover) { .ip-card-lg:hover { transform: translateY(-2px); } .ip-card-lg:hover::after { opacity: 1; } }
+.ip-shadow { box-shadow: 0 24px 60px -12px rgba(15, 27, 46, .28); }
+.ip-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ip-line-strong); background: var(--ip-surface);
+  color: var(--ip-muted); font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; touch-action: manipulation; transition: background-color .2s ease-in-out, border-color .2s ease-in-out; }
+.ip-chip:hover { border-color: var(--ip-line-hover); background: var(--ip-surface-hover); }
+.ip-chip[aria-pressed="true"] { background: var(--ip-soft); border-color: var(--ip-primary); color: var(--ip-link); font-weight: 600; }
+.ip-step { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--ip-line); color: var(--ip-ink); font-size: 13px; font-weight: 700; }
+.ip-step-on { background: var(--ip-primary); color: #fff; }
+.ip-step-line { display: inline-block; width: 40px; height: 2px; background: var(--ip-line); }
+@media (max-width: 639px) { .ip-step-line { width: 16px; } }
+.ip-foto { width: 100%; height: 150px; border-radius: var(--ip-r-sm); overflow: hidden; background: var(--ip-ph); flex: none; }
+@media (min-width: 640px) { .ip-foto { width: 224px; } }
+.ip-foto img { display: block; transition: transform .4s ease-in-out; }
+@media (hover: hover) { .ip-card:hover .ip-foto img { transform: scale(1.05); } }
+.ip-switch { position: relative; width: 44px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 999px; background: var(--ip-switch-off); cursor: pointer; transition: background-color .2s ease-in-out; }
+.ip-switch::after { content: ""; position: absolute; inset: -10px -4px; } /* área de toque maior que o desenho */
+.ip-switch[aria-checked="true"] { background: var(--ip-primary); }
+.ip-switch-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .2s ease-in-out; }
+.ip-switch[aria-checked="true"] .ip-switch-knob { transform: translateX(20px); }
+.ip-hist { border-left: 3px solid var(--ip-line); padding-left: 12px; }
+.ip-check { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ip-ok); color: #fff; }
+.ip-icone { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; flex: none; border-radius: var(--ip-r-sm); background: linear-gradient(135deg, var(--ip-soft), var(--ip-soft-2)); color: var(--ip-link); }
+.ip-caixa { background: var(--ip-bg); border-radius: var(--ip-r-md); padding: 16px; }
+.ip-dropzone { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; border: 1.5px dashed var(--ip-line-hover); border-radius: 14px; background: var(--ip-bg); text-align: center; }
+.ip-bar { height: 14px; border-radius: 0 4px 4px 0; background: var(--ip-primary); min-width: 4px; }
+.ip-bar-trilho { height: 14px; border-radius: 0 4px 4px 0; background: var(--ip-track); flex: 1; min-width: 0; }
+.ip-sob-rotulo { display: flex; flex-direction: column; }
+@media (min-width: 640px) { .ip-sob-rotulo { padding-top: 24px; } }
+.ip-agenda { border-left: 4px solid var(--ip-line); background: var(--ip-surface); border-radius: var(--ip-r-sm); border-top: 1px solid var(--ip-line); border-right: 1px solid var(--ip-line); border-bottom: 1px solid var(--ip-line); padding: 10px 12px; }
+.ip-agenda-reuniao { border-left-color: var(--ip-neutral-bar); }
+.ip-agenda-reserva { border-left-color: var(--ip-primary); }
+.ip-agenda-visita { border-left-color: var(--ip-ok); }
+.ip-agenda-pendente { background: var(--ip-warn-bg); border-left-color: var(--ip-warn-bar); }
+
+/* marca */
+/* O logo é SVG inline: a cor vem de --ip-logo-ink/--ip-logo-blue (tokens.css) e o tamanho é só `height`
+   (a largura sai do viewBox). flex:none + align-self evitam que um contêiner flex o estique. */
+.ip-logo-img { display: block; flex: none; align-self: flex-start; width: auto; max-width: 100%; user-select: none; }
+.ip-logo-horizontal { height: 28px; }
+@media (min-width: 400px) { .ip-logo-horizontal { height: 32px; } }
+@media (min-width: 768px) { .ip-logo-horizontal { height: 36px; } }
+.ip-logo-vertical { height: 104px; }
+.ip-logo-completa { height: 104px; }
+@media (min-width: 640px) { .ip-logo-completa { height: 124px; } }
+.ip-logo-icone { height: 40px; }
+.ip-logo-t { fill: currentColor; }
+.ip-logo-h { fill: var(--ip-logo-hub, currentColor); }
+.ip-logo-s { fill: var(--ip-logo-tag, currentColor); }
+.ip-logo-cor { color: var(--ip-logo-ink); --ip-logo-hub: var(--ip-logo-blue); --ip-logo-tag: var(--ip-ink); }
+.ip-logo-mono { color: var(--ip-ink); --ip-logo-hub: currentColor; }
+.ip-logo-vazio { height: 18px; opacity: .45; }
+
+/* carregamento inicial (index.html), mostrado até o React montar */
+.ip-splash { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: var(--ip-bg); }
+.ip-splash img { width: 72px; height: 72px; animation: ip-pulso 1.2s ease-in-out infinite; }
+@keyframes ip-pulso { 50% { opacity: .45; } }
+.ip-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ip-splash img { animation: none; } }
+
+/* cabeçalho global */
+.ip-header { position: relative; z-index: 40; }
+@media (min-width: 768px) { .ip-header { position: sticky; top: env(safe-area-inset-top, 0px); } }
+.ip-header-bar { background: var(--ip-header-bg); box-shadow: var(--ip-sh2); }
+.ip-header-main { min-height: 76px; }
+.ip-footer { margin-top: 48px; background: var(--ip-footer-bg); border-top: 1px solid var(--ip-footer-line); color: var(--ip-footer-ink); }
+.ip-footer .text-ip-muted { color: var(--ip-footer-ink); }
+.ip-skip { text-decoration: none; position: absolute; left: 16px; top: -100px; z-index: 80; padding: 10px 16px; border-radius: var(--ip-r-xs); border: 2px solid var(--ip-primary); background: var(--ip-surface); color: var(--ip-ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+.ip-skip:focus { top: 8px; }
+.ip-root main[tabindex="-1"]:focus { outline: none; }
+
+/* navegação */
+.ip-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: thin; overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+/* Os itens nunca encolhem (antes o texto vazava e um item se sobrepunha ao outro): o menu rola na horizontal. */
+.ip-nav button.ip-nav-item { flex: none; scroll-snap-align: center; }
+/* Celular: dica visual de que há mais itens à direita (esmaecimento) e folga no fim para o último item não ficar sob ele. */
+@media (max-width: 767px) {
+  .ip-nav { scrollbar-width: none; padding-right: 40px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+  .ip-nav::-webkit-scrollbar { display: none; }
+}
+.ip-nav button.ip-nav-item { min-height: 44px; padding: 5px 14px 8px; border: 0; border-top: 3px solid transparent; border-radius: 0 0 var(--ip-r-xs) var(--ip-r-xs); background: transparent; color: var(--ip-link); font-size: 13px; font-weight: 700;
+  letter-spacing: .02em; text-transform: uppercase; cursor: pointer; white-space: nowrap; touch-action: manipulation;
+  transition: background-color var(--ip-t), border-color var(--ip-t), color var(--ip-t); }
+.ip-nav button.ip-nav-item:hover { color: var(--ip-nav-hover); } /* só a fonte clareia, como no site oficial */
+.ip-nav button.ip-nav-item[aria-current="page"] { background: transparent; border-top-color: var(--ip-primary); }
+
+/* hero da Home */
+.ip-hero-sec { color: #fff; background: linear-gradient(180deg, var(--ip-hero-start) 0%, var(--ip-hero-end) 100%); } /* banner de largura total, gradiente oficial */
+.ip-hero-sec .ip-hero { color: #fff; }
+.ip-hero-sec p { color: #fff; }
+.ip-hero-grid { display: grid; gap: 32px; align-items: center; }
+@media (min-width: 900px) { .ip-hero-grid { grid-template-columns: 1.1fr .9fr; } }
+.ip-hero-foto { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--ip-r-lg); border: 1px solid rgba(255, 255, 255, .25); box-shadow: 0 24px 60px -16px rgba(0, 0, 0, .5); background: rgba(255, 255, 255, .08); }
+
+/* modal e avisos (sem backdrop-filter: desfocar a tela inteira é caro em celulares modestos) */
+.ip-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; overflow-y: auto; overscroll-behavior: contain; background: var(--ip-overlay);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); animation: ip-fade .18s ease-out; }
+.ip-modal { width: 100%; max-height: 100%; overflow-y: auto; background: var(--ip-surface); border: 1px solid var(--ip-line); border-radius: var(--ip-r-lg); padding: 24px; box-shadow: 0 24px 64px -12px rgba(15, 27, 46, .4); }
+@media (min-width: 640px) { .ip-modal { padding: 32px; } }
+.ip-toasts { position: fixed; z-index: 70; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); }
+@media (min-width: 640px) { .ip-toasts { left: auto; width: 380px; } }
+.ip-toast { display: flex; align-items: flex-start; gap: 10px; padding: 14px 10px 14px 16px; border-radius: 14px; background: var(--ip-toast-bg); color: var(--ip-toast-ink); pointer-events: auto; box-shadow: 0 16px 40px -8px rgba(15, 27, 46, .45); animation: ip-in .2s ease-out; }
+.ip-toast .ip-iconbtn { width: 32px; height: 32px; color: inherit; }
+@keyframes ip-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ip-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ip-root *, .ip-root *::before, .ip-root *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+/* ── Privacidade (LGPD): aviso de cookies, links e documentos legais ───────────────────────── */
+.ip-link { color: var(--ip-link); text-decoration: underline; text-underline-offset: 2px; }
+.ip-link:hover { text-decoration-thickness: 2px; }
+.ip-footer .ip-link { color: var(--ip-footer-ink); }
+.ip-pendente { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--ip-warn-bg); color: var(--ip-warn); border: 1px solid var(--ip-warn-bd); font-size: 12px; font-weight: 700; line-height: 20px; }
+
+.ip-consent { position: fixed; z-index: 65; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; pointer-events: none; }
+.ip-consent-corpo { pointer-events: auto; width: 100%; max-width: 760px; max-height: min(80vh, 640px); overflow-y: auto; padding: 18px 20px; border-radius: 16px; background: var(--ip-surface); color: var(--ip-ink); border: 1px solid var(--ip-line-strong); box-shadow: 0 18px 50px -12px rgba(15, 27, 46, .45); animation: ip-in .2s ease-out; }
+.ip-consent-cat { padding: 12px 14px; border: 1px solid var(--ip-line); border-radius: 12px; background: var(--ip-bg); }
+.ip-consent-linha { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 14px; }
+.ip-check-input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--ip-primary); cursor: pointer; }
+.ip-check-input:disabled { cursor: not-allowed; opacity: .7; }
+@media (min-width: 640px) { .ip-consent { justify-content: flex-start; } }
+/* o aviso de privacidade não pode cobrir os avisos de e-mail (toasts) */
+@media (min-width: 640px) { .ip-toasts { bottom: max(16px, env(safe-area-inset-bottom, 0px)); } }
+
+.ip-ciencia { background: var(--ip-bg); border-radius: var(--ip-r-md); padding: 14px 16px; }
+.ip-ciencia-linha { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; cursor: pointer; font-size: 14px; }
+.ip-ciencia-linha .ip-check-input { margin-top: 2px; }
+
+.ip-prose { max-width: 820px; margin: 0 auto; font-size: 15px; line-height: 1.7; }
+.ip-prose-secao { margin-top: 32px; scroll-margin-top: 6.5rem; }
+.ip-prose-secao h2 { font-family: var(--ip-font-titulo); font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; margin: 0 0 10px; }
+.ip-prose-secao h3 { font-family: var(--ip-font-titulo); font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+.ip-prose-secao p { margin: 0 0 12px; }
+.ip-prose-secao ul, .ip-prose-secao ol { margin: 0 0 12px; padding-left: 22px; }
+.ip-prose-secao ul { list-style: disc; }
+.ip-prose-secao ol, .ip-prose nav ol { list-style: decimal; }
+.ip-prose-secao li { margin-bottom: 6px; }
+.ip-prose code { font-size: 13px; padding: 1px 6px; border-radius: 6px; background: var(--ip-neutral-bg); }
+.ip-prose-cartao { margin: 14px 0; padding: 16px 18px; border: 1px solid var(--ip-line); border-radius: var(--ip-r-md); background: var(--ip-surface); }
+.ip-dl { display: grid; grid-template-columns: 1fr; gap: 2px 16px; margin: 0 0 6px; font-size: 14px; }
+.ip-dl dt { font-weight: 700; color: var(--ip-muted); margin-top: 8px; }
+.ip-dl dd { margin: 0; }
+@media (min-width: 640px) { .ip-dl { grid-template-columns: 180px 1fr; } .ip-dl dt { margin-top: 0; padding: 6px 0; } .ip-dl dd { padding: 6px 0; } }
+.ip-tabela-rolagem { overflow-x: auto; margin: 8px 0 14px; border: 1px solid var(--ip-line); border-radius: var(--ip-r-md); }
+.ip-tabela-rolagem table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13.5px; }
+.ip-tabela-rolagem th, .ip-tabela-rolagem td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--ip-line); }
+.ip-tabela-rolagem th { background: var(--ip-bg); font-weight: 700; }
+.ip-tabela-rolagem tr:last-child td { border-bottom: 0; }
+
+/* aceite legal: area de toque confortavel no celular */
+.ip-ciencia-linha { min-height: 44px; line-height: 1.5; }
+@media (pointer: coarse) { .ip-ciencia-linha .ip-check-input { width: 24px; height: 24px; } }
+
+/* rodapé (Decreto nº 7.962/2013): empresa, atendimento e links legais, sempre visíveis */
+.ip-footer h2 { font-family: var(--ip-font-titulo); font-size: 13px; line-height: 1.4; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ip-footer-ink); margin: 0 0 10px; }
+.ip-footer-grid { display: grid; grid-template-columns: 1fr; gap: 28px; margin-top: 28px; }
+@media (min-width: 768px) { .ip-footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
+.ip-footer-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; }
+.ip-footer-dl dt { color: var(--ip-footer-ink); font-weight: 700; }
+.ip-footer-dl dd { margin: 0; overflow-wrap: anywhere; }
+.ip-footer a, .ip-footer-links button { color: var(--ip-footer-ink); font: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.ip-footer a:hover, .ip-footer-links button:hover { text-decoration-thickness: 2px; }
+/* contato do rodapé: links com área de toque adequada (32 px no computador, 44 px no celular ou por toque) */
+.ip-footer-contato dt, .ip-footer-contato dd { display: flex; align-items: center; min-height: 32px; }
+.ip-footer-contato a { display: inline-flex; align-items: center; min-height: 32px; }
+@media (max-width: 767px), (pointer: coarse) { .ip-footer-contato dt, .ip-footer-contato dd, .ip-footer-contato a { min-height: 44px; } }
+.ip-footer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ip-footer-links a, .ip-footer-links button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }
+@media (min-width: 768px) { .ip-footer-links a, .ip-footer-links button { min-height: 32px; } }
+@media (pointer: coarse) { .ip-footer-links a, .ip-footer-links button { min-height: 44px; } }
+
+/* campo-isca anti-spam: fora da tela, invisível e fora da ordem de tabulação */
+.ip-hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* ── alvos de toque mínimos de 44×44 px em telas pequenas ou por toque (vem por último de propósito) ── */
+.ip-logo-link { display: flex; align-items: center; cursor: pointer; transition: opacity var(--ip-t); }
+.ip-logo-link:hover { opacity: .85; }
+@media (max-width: 767px), (pointer: coarse) {
+  .ip-btn-sm, .ip-chip, .ip-nav button.ip-nav-item { min-height: 44px; min-width: 44px; }
+  .ip-iconbtn, .ip-toast .ip-iconbtn { width: 44px; height: 44px; }
+  .ip-logo-link { min-height: 44px; }
+}
+
+/* ── acabamento: links, foco e seleção no padrão da marca ── */
+.ip-root a { transition: color var(--ip-t), text-decoration-color var(--ip-t); }
+.ip-root ::selection { background: rgba(0, 119, 204, .22); }
+.ip-link:hover { color: var(--ip-primary-dark); }
+:root[data-theme="dark"] .ip-link:hover { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ip-link:hover { color: #fff; } }
+.ip-card-lg:focus-within { box-shadow: inset 0 3px 0 var(--ip-primary), var(--ip-sh-hover); }
+
+/* fallback de carregamento das telas sob demanda: ocupa a altura de uma tela para não deslocar o rodapé */
+.ip-carregando { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 55vh; color: var(--ip-muted); font-size: 15px; }
+main[aria-busy="true"] { cursor: progress; }
+
+/* ── Alto contraste do sistema (forced-colors: temas de contraste do Windows) ──
+   O navegador troca as cores e remove fundos e sombras. Aqui só garantimos que o que dependia apenas de cor de fundo
+   (estado ligado, barras, banner, setas) continue visível; cores de sistema (Highlight, ButtonText…) são respeitadas. */
+@media (forced-colors: active) {
+  .ip-hero-sec { background: Canvas; }
+  .ip-hero-sec .ip-hero, .ip-hero-sec p { color: CanvasText; }
+  .ip-chip[aria-pressed="true"] { background: Highlight; border-color: Highlight; color: HighlightText; }
+  .ip-switch { border: 2px solid ButtonText; background: ButtonFace; }
+  .ip-switch-knob { background: ButtonText; }
+  .ip-switch[aria-checked="true"] { border-color: Highlight; background: Highlight; }
+  .ip-switch[aria-checked="true"] .ip-switch-knob { background: HighlightText; }
+  .ip-step, .ip-check, .ip-tag { border: 1px solid ButtonText; }
+  .ip-step-on { border-color: Highlight; background: Highlight; color: HighlightText; }
+  .ip-bar { background: Highlight; }
+  .ip-bar-trilho { border: 1px solid ButtonText; }
+  .ip-nav button.ip-nav-item { border-top-color: Canvas; }
+  .ip-nav button.ip-nav-item[aria-current="page"] { border-top-color: Highlight; }
+  select.ip-input { appearance: auto; background-image: none; padding-right: 14px; }
+}
