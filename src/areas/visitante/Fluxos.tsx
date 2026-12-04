@@ -10,8 +10,8 @@ import { BLOQUEAR_CAPACIDADE, CATEGORIAS_CHAMADO, TIPOS_SOLICITANTE } from '../.
 import { Calendario } from '../../ui/Calendario';
 import { FotoEspaco } from '../../ui/FotoEspaco';
 import { useLoja } from '../../state/loja';
-import { emailNorm, emMin, faixa, fmtData, hoje, nomeDoEspaco, somarMin, validarEmail } from '../../domain/regras';
-import { antecedenciaOk, faixasOcupadas, formatarTelefone, HORARIOS, horariosLivres, limpar, mascaraData, primeiraDataVisita, proximaDataLivre, temConflito, validarDataBR, validarDataReserva, validarInteiroMin1, validarNome, validarObrigatorio, validarTelefoneOpcional, validarTexto10 } from '../../domain/regrasAreas';
+import { emailNorm, emMin, faixa, fmtData, hoje, nomeDoEspaco, somarDias, somarMin, validarEmail } from '../../domain/regras';
+import { antecedenciaOk, faixasOcupadas, formatarTelefone, HORARIOS, horariosLivres, jaPassou, limpar, mascaraData, primeiraDataVisita, proximaDataLivre, temConflito, validarDataBR, validarDataReserva, validarInteiroMin1, validarNome, validarObrigatorio, validarTelefoneOpcional, validarTexto10 } from '../../domain/regrasAreas';
 import { type AceiteLegal, type TipoSolicitante } from '../../domain/tipos';
 import { Alerta, Botao, CampoTexto, Pagina, TagStatus } from '../../ui/componentes';
 import { CampoSelect, CampoTextarea, type Erros, focarPrimeiroErro, soComMensagem } from '../../ui/componentesAreas';
@@ -363,7 +363,7 @@ export function ReservaPasso1({
                 {livres.length === 0 ? (
                   <div className="ip-caixa mt-3">
                     <p className="text-sm font-semibold">Não há horários livres neste dia</p>
-                    <p className="ip-t13 mt-1 text-ip-muted">Escolha outra data no calendário ou troque de espaço.</p>
+                    <p className="ip-t13 mt-1 text-ip-muted">Os horários já passaram ou estão reservados. Escolha outra data no calendário ou troque de espaço.</p>
                     {seguinte && (
                       <div className="mt-3">
                         <Botao variante="secundario" pequeno onClick={() => aplicar(esp.id, fmtData(seguinte))}>
@@ -481,6 +481,12 @@ export function ReservaPasso2({
     setErros(e);
     if (Object.keys(e).length) {
       focarPrimeiroErro(['nome', 'email', 'telefone', 'empresa', 'tipo', 'participantes', 'finalidade', 'ciencia'], e);
+      return;
+    }
+    // O horário pode ter passado enquanto o formulário era preenchido.
+    if (jaPassou(consulta.data, consulta.inicio)) {
+      setRascunho((r) => ({ ...r, filtros: { ...r.filtros, inicio: '', fim: '' }, consulta: null }));
+      irPara('reserva1');
       return;
     }
     // Revalida o conflito: outra solicitação pode ter ocupado a faixa enquanto o formulário era preenchido.
@@ -725,7 +731,7 @@ export function VisitaForm({ irPara }: { irPara: (t: TelaVisitante) => void }) {
       instituicao: 'SENAI',
       email: 'visitas@escola.edu.br',
       telefone: '(48) 3333-4444',
-      data: '16/10/2026',
+      data: fmtData(somarDias(hoje(), 1)), // amanhã: mostra a regra de antecedência
       inicio: '10:00',
       visitantes: '20',
       objetivo: 'Conhecer a estrutura do hub e as startups residentes',

@@ -6,7 +6,7 @@ import { type Espaco } from '../config/espacos';
 import { CONTAS_DEMO, PRESTADORES } from './dados';
 import { ANTECEDENCIA_VISITA_DIAS_UTEIS, BASE_RELATORIOS, FERIADOS } from './dadosAreas';
 import { type Estado, type Visita } from './tipos';
-import { type Bloqueio, deMin, emMin, emailNorm, fmtData, hoje, isoDe, pad2, partesISO, soDigitos, somarDias, utcDe } from './regras';
+import { type Bloqueio, deMin, emMin, emailNorm, fmtData, horaAgora, hoje, isoDe, pad2, partesISO, soDigitos, somarDias, utcDe } from './regras';
 
 export const DIAS_CURTOS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -68,7 +68,7 @@ function somarDiasUteis(iso: string, n: number): string {
   return atual;
 }
 
-/** Primeira data permitida: hoje + 3 dias úteis (14/10/2026 → 19/10/2026). */
+/** Primeira data permitida: hoje + 3 dias úteis */
 export function primeiraDataVisita(base: string = hoje()): string {
   return somarDiasUteis(base, ANTECEDENCIA_VISITA_DIAS_UTEIS);
 }
@@ -191,11 +191,15 @@ export interface HorarioLivre {
   fins: string[];
 }
 
-/** Horários que ainda podem ser pedidos num espaço e dia (contam reservas Pendentes, Confirmadas e reuniões: RN01). */
+/** O início já ficou para trás? Dia anterior a hoje, ou hoje num horário que já começou. */
+export const jaPassou = (data: string, inicio: string): boolean => data < hoje() || (data === hoje() && inicio <= horaAgora());
+
+/** Horários que ainda podem ser pedidos num espaço e dia: no futuro e sem reserva (Pendente ou Confirmada) nem reunião (RN01). */
 export function horariosLivres(e: Pick<Estado, 'reservas' | 'reunioes'>, espacoId: string, data: string): HorarioLivre[] {
   const blocos = bloqueiosDoEspaco(e, espacoId, data);
   const saida: HorarioLivre[] = [];
   for (const inicio of HORARIOS) {
+    if (jaPassou(data, inicio)) continue;
     const fins: string[] = [];
     for (const fim of HORARIOS) {
       const dur = emMin(fim) - emMin(inicio);

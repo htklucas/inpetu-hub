@@ -13,8 +13,8 @@
  *
  * Demonstração: Gestor  marina.costa@inpetuhub.ufsc.br  / gestor123
  *               Prestador carlos.menezes@servicos.com.br / prestador123
- * (já preenchidos nas telas de login). "Hoje" é simulado em 14/10/2026
- * (mude com VITE_HOJE_SIMULADO; um valor que não seja data, como "real", usa o relógio).
+ * (já preenchidos nas telas de login). "Hoje" é a data real do computador
+ * (VITE_HOJE_SIMULADO fixa outra data, só para demonstração).
  */
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useTransition } from 'react';
 import { type AbaGestor } from './areas/gestor/abas';

@@ -35,7 +35,7 @@ Os símbolos ficam nos módulos descritos na seção 6: regras puras em `src/dom
 | Funcionalidade | Código | ERE | Comportamento implementado |
 | --- | --- | --- | --- |
 | Cadastro e gestão de espaços | `GestorEspacos`, `EspacoFormulario`, `espaco/salvar`, `espaco/ativo` | RF01, RN04, RN05, UC01 | Nome, tipo (5), capacidade 1–1000, descrição, recursos (7), até 6 fotos (só nomes de arquivo; upload simulado), ativar/inativar. Inativo aparece como *Indisponível* e preserva o histórico |
-| Consulta de disponibilidade | `ReservaPasso1`, `Calendario`, `horariosLivres` | RF02, UC02 | Primeiro o espaço, depois a data (calendário ou digitada; não pode ser passada) e então os inícios e términos livres daquele espaço, 07:00–22:00 em passos de 30 min, duração de 30 min a 12 h. Acessível também ao Visitante (o ERE restringe a gestores autenticados) |
+| Consulta de disponibilidade | `ReservaPasso1`, `Calendario`, `horariosLivres` | RF02, UC02 | Primeiro o espaço, depois a data (calendário ou digitada; dias passados ficam indisponíveis e, no dia de hoje, os horários que já começaram) e então os inícios e términos livres daquele espaço, 07:00–22:00 em passos de 30 min, duração de 30 min a 12 h. Acessível também ao Visitante (o ERE restringe a gestores autenticados) |
 | Bloqueio de sobreposição | `sobrepoe`, `temConflito`, `faixasOcupadas`, `proximaDataLivre` | RF03, RN01 | Intervalo semiaberto `[início, fim)`: encostar não conflita. Reservas Pendentes e Confirmadas e reuniões internas não aparecem como horário escolhível. Dia lotado é riscado no calendário e oferece a próxima data livre. Revalida no envio e na aprovação |
 | Solicitação de reserva | `ReservaPasso1`–`ReservaConfirmacao`, `reserva/criar` | RF04, RN02, UC03 | 3 passos. Cria reserva `Pendente`, grava histórico, dispara e-mail simulado e cadastra o solicitante se o e-mail for novo. Capacidade excedida gera alerta sem bloquear o envio (`BLOQUEAR_CAPACIDADE = false`) |
 | Fila de aprovação | `GestorFila`, `ModalRecusa`, `reserva/decidir` | RF05, RN02, UC04 | Aprovar ou recusar. A aprovação revalida conflito (confirmadas e reuniões). A recusa exige justificativa (mín. 10 caracteres), com motivo sugerido para capacidade insuficiente. Indicadores: Pendentes, Confirmadas no mês, Espaços ativos |
@@ -59,7 +59,7 @@ Os símbolos ficam nos módulos descritos na seção 6: regras puras em `src/dom
 | --- | --- | --- |
 | RN01 | Sem reservas sobrepostas no mesmo espaço | `temConflito`: no pedido, pendentes + confirmadas + reuniões; na aprovação, confirmadas + reuniões |
 | RN02 | Reserva depende de aprovação do Gestor | Status inicial `Pendente`; decisão (`reserva/decidir`) exposta apenas na área do Gestor |
-| RN03 | Visita com antecedência mínima de 3 dias úteis | `primeiraDataVisita()` = hoje + 3 dias úteis (14/10/2026 → 19/10/2026) |
+| RN03 | Visita com antecedência mínima de 3 dias úteis | `primeiraDataVisita()` = hoje + 3 dias úteis |
 | RN04 | Só o Gestor cadastra, edita ou inativa espaços | Aba *Espaços* disponível apenas na sessão do Gestor |
 | RN05 | Espaço inativo não recebe pedidos e mantém histórico | `espacoDisponivel` exige `ativo`; botão *Reservar* desabilitado; reservas e relatórios preservados |
 
@@ -69,7 +69,7 @@ Os símbolos ficam nos módulos descritos na seção 6: regras puras em `src/dom
 | `DURACAO_VISITA_MIN` | `90` | Término da visita = início + 90 min |
 | `BLOQUEAR_CAPACIDADE` | `false` | `true` impede o envio acima da capacidade |
 | `FERIADOS` | `[]` | Datas `aaaa-mm-dd` excluídas dos dias úteis |
-| `VITE_HOJE_SIMULADO` | `2026-10-14` | "Hoje" da demonstração (ver §4) |
+| `VITE_HOJE_SIMULADO` | vazio | "Hoje" é a data real; preencha só para fixar uma data de demonstração (ver §4) |
 
 ```mermaid
 flowchart TD
@@ -146,7 +146,7 @@ cp .env.example .env     # opcional
 
 | Variável | Obrigatória | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `VITE_HOJE_SIMULADO` | Não | `2026-10-14` | Data usada como "hoje" (`aaaa-mm-dd`). Valor vazio ou inválido (ex.: `real`) usa a data do navegador. Afeta antecedência de visitas, bloqueio de datas passadas, data padrão da consulta (hoje + 29 dias) e relatórios |
+| `VITE_HOJE_SIMULADO` | Não | vazio (data real) | Fixa o "hoje" (`aaaa-mm-dd`) para demonstrações. Afeta dias e horários disponíveis, antecedência de visitas e relatórios |
 
 - Variáveis `VITE_*` são embutidas no JavaScript do build e ficam **visíveis no navegador**; alterá-las exige novo build.
 - O projeto não usa chaves de API, segredos nem serviços externos (a fonte é servida pelo próprio site).
@@ -172,13 +172,13 @@ npm run typecheck   # tsc --noEmit
 
 A validação ocorre no cliente (`autenticar`) e não constitui segurança.
 
-### Roteiro de validação (dados de exemplo; "hoje" = 14/10/2026)
+### Roteiro de validação (os dados de exemplo acompanham o dia atual)
 
 | Cenário | Passos | Resultado esperado |
 | --- | --- | --- |
-| Horário ocupado (RF03/RN01) | Visitante → *Reservar* → Sala de Reunião → data 12/11/2026 | A linha de horários mostra "ocupado" com a faixa 14:00 – 15:00 (reserva pendente R-001) e 14:00 não aparece como início |
+| Horário ocupado (RF03/RN01) | Gestor → Fila: anote a data da reserva pendente R-001 → Visitante → *Reservar* → Sala de Reunião → essa data | A linha de horários mostra "ocupado" com 14:00 – 15:00 e 14:00 não aparece como início |
 | Alerta de capacidade (RF04) | Na mesma tela escolher 13:00 → 14:00 → *Continuar* (Sala de Reunião, capacidade 16) → informar 20 participantes | Alerta de capacidade, envio permitido. Na fila do Gestor a reserva aparece como "acima da capacidade" |
-| Antecedência de visita (RF07/RN03) | Visitante → *Visita técnica* → data 16/10/2026 | Erro de antecedência; primeira data válida: 19/10/2026 |
+| Antecedência de visita (RF07/RN03) | Visitante → *Visita técnica* → *Preencher com exemplo* (usa a data de amanhã) → enviar | Erro de antecedência com a primeira data válida |
 | Conflito na aprovação de visita (RF09) | Solicitar visita em 17/11/2026 às 14:00; Gestor → *Visitas técnicas* → *Aprovar* | Aprovação bloqueada: sobrepõe reunião interna (14:00–15:00) |
 | Recusa com justificativa (RN02) | Gestor → *Fila de aprovação* → *Recusar* a reserva R-001 | Justificativa obrigatória (mín. 10 caracteres), com motivo sugerido; o solicitante vê o motivo em *Suas solicitações* (`nilda@empresa.com.br`) |
 | Chamado ponta a ponta | Visitante → *Abrir chamado*; Gestor → *Chamados* → *Encaminhar para…*; Prestador → *Atualizar status* | Chamado #104 nasce sem prestador, aparece em *Meus chamados* após o encaminhamento; cada mudança gera histórico e e-mail simulado |

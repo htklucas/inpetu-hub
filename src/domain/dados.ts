@@ -5,20 +5,17 @@
 import { type Prestador } from './tipos';
 
 /**
- * "Hoje" simulado, como no Figma (quarta, 14/10/2026).
- * Configurável pela variável de ambiente VITE_HOJE_SIMULADO (aaaa-mm-dd): sem a variável vale o padrão
- * abaixo; qualquer outro valor (por exemplo "real") usa o relógio do navegador.
+ * "Hoje" é a data do computador de quem acessa. Só para demonstrações dá para fixar outra data com a variável de
+ * ambiente VITE_HOJE_SIMULADO (aaaa-mm-dd); sem ela (ou com valor que não seja data) vale o relógio.
  */
 function lerDataSimulada(): string | null {
-  const padrao = '2026-10-14';
   let bruto: string | undefined;
   try {
     bruto = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_HOJE_SIMULADO;
   } catch {
     bruto = undefined; // ambiente sem import.meta (ex.: bundle clássico)
   }
-  if (bruto === undefined) return padrao;
-  const v = bruto.trim();
+  const v = bruto?.trim() ?? '';
   return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
 }
 

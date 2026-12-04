@@ -3,8 +3,23 @@
  */
 import { criarEspacosIniciais } from '../config/espacos';
 import { PRESTADORES } from './dados';
-import { somarDias } from './regras';
+import { hoje, somarDias, utcDe } from './regras';
 import { type Autor, type Chamado, type Estado, type Historico, type RefHistorico, type Reserva, type Reuniao, type Solicitante, type Visita } from './tipos';
+
+/** Os exemplos foram escritos como se hoje fosse 14/10/2026; aqui são deslocados, em semanas inteiras, para o dia atual. */
+const DATA_DOS_EXEMPLOS = '2026-10-14';
+function trazerParaHoje<T>(lista: T[]): T[] {
+  const dias = Math.floor((utcDe(hoje()) - utcDe(DATA_DOS_EXEMPLOS)) / 604800000) * 7;
+  const campos = ['data', 'criadoEm', 'abertoEm', 'quando'];
+  return lista.map((item) => {
+    const copia = { ...item } as Record<string, unknown>;
+    for (const c of campos) {
+      const v = copia[c];
+      if (typeof v === 'string') copia[c] = somarDias(v, dias) + v.slice(10);
+    }
+    return copia as T;
+  });
+}
 
 /** Estado de partida: reproduz os exemplos do Figma (fila do Gestor, agenda, chamados). */
 export function criarEstadoInicial(): Estado {
@@ -129,7 +144,13 @@ export function criarEstadoInicial(): Estado {
   const historico: Historico[] = rascunho.map((x, i) => ({ ...x, id: `H-${i + 1}` }));
 
   return {
-    espacos, reservas, visitas, reunioes, chamados, solicitantes, historico,
+    espacos,
+    reservas: trazerParaHoje(reservas),
+    visitas: trazerParaHoje(visitas),
+    reunioes: trazerParaHoje(reunioes),
+    chamados: trazerParaHoje(chamados),
+    solicitantes,
+    historico: trazerParaHoje(historico),
     sessao: { gestor: false, prestadorId: null },
     toasts: [],
     seq: historico.length + 100,

@@ -39,6 +39,12 @@ export function hoje(): string {
   return isoDe(n.getFullYear(), n.getMonth() + 1, n.getDate());
 }
 
+/** Hora atual, "hh:mm", no relógio de quem acessa. */
+export function horaAgora(): string {
+  const n = new Date();
+  return `${pad2(n.getHours())}:${pad2(n.getMinutes())}`;
+}
+
 export function agoraISO(): string {
   const n = new Date();
   return `${hoje()}T${pad2(n.getHours())}:${pad2(n.getMinutes())}`;
