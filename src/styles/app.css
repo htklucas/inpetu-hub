@@ -300,6 +300,28 @@ select.ip-input { appearance: none; -webkit-appearance: none; padding-right: 38p
 /* campo-isca anti-spam: fora da tela, invisível e fora da ordem de tabulação */
 .ip-hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
+/* reserva, passo 1: escolha do espaço, calendário e horários */
+.ip-opcao { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; text-align: left; border: 1px solid var(--ip-line-strong); border-radius: var(--ip-r-sm); background: var(--ip-surface); color: var(--ip-ink); cursor: pointer; touch-action: manipulation; }
+.ip-opcao:hover:not(:disabled) { border-color: var(--ip-line-hover); background: var(--ip-surface-hover); }
+.ip-opcao[aria-pressed="true"] { border-color: var(--ip-primary); box-shadow: 0 0 0 1px var(--ip-primary); background: var(--ip-soft); }
+.ip-opcao:disabled { cursor: not-allowed; opacity: .6; }
+.ip-miniatura { display: block; width: 72px; height: 56px; flex: none; overflow: hidden; border-radius: var(--ip-r-xs); background: var(--ip-ph); }
+.ip-root h2#h-data:focus { outline: none; }
+.ip-cal { width: 100%; max-width: 384px; }
+.ip-cal .ip-iconbtn:disabled { opacity: .35; cursor: not-allowed; }
+.ip-cal-grade { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 4px; }
+.ip-cal-grade th { padding: 6px 0; font-size: 12px; font-weight: 700; color: var(--ip-muted); }
+.ip-cal-grade td { padding: 1px; text-align: center; }
+.ip-dia { width: 100%; height: 44px; border: 1px solid transparent; border-radius: var(--ip-r-xs); background: transparent; color: var(--ip-ink); font-size: 14px; cursor: pointer; touch-action: manipulation; }
+.ip-dia:hover:not(:disabled) { background: var(--ip-soft); }
+.ip-dia[aria-current="date"] { border-color: var(--ip-primary); font-weight: 700; }
+.ip-dia-lotado { color: var(--ip-muted); text-decoration: line-through; }
+.ip-dia[aria-pressed="true"] { background: var(--ip-primary); border-color: var(--ip-primary); color: #fff; font-weight: 700; }
+.ip-dia:disabled { opacity: .35; cursor: not-allowed; }
+.ip-horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.ip-horas .ip-chip { min-height: 44px; border-radius: var(--ip-r-xs); }
+@media (forced-colors: active) { .ip-opcao[aria-pressed="true"], .ip-dia[aria-pressed="true"] { background: Highlight; border-color: Highlight; color: HighlightText; } }
+
 /* ── alvos de toque mínimos de 44×44 px em telas pequenas ou por toque (vem por último de propósito) ── */
 .ip-logo-link { display: flex; align-items: center; cursor: pointer; transition: opacity var(--ip-t); }
 .ip-logo-link:hover { opacity: .85; }

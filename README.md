@@ -35,8 +35,8 @@ Os símbolos ficam nos módulos descritos na seção 6: regras puras em `src/dom
 | Funcionalidade | Código | ERE | Comportamento implementado |
 | --- | --- | --- | --- |
 | Cadastro e gestão de espaços | `GestorEspacos`, `EspacoFormulario`, `espaco/salvar`, `espaco/ativo` | RF01, RN04, RN05, UC01 | Nome, tipo (5), capacidade 1–1000, descrição, recursos (7), até 6 fotos (só nomes de arquivo; upload simulado), ativar/inativar. Inativo aparece como *Indisponível* e preserva o histórico |
-| Consulta de disponibilidade | `ReservaPasso1`, `espacoDisponivel` | RF02, UC02 | Data (não pode ser passada) e faixa 07:00–22:00 em passos de 30 min, duração de 30 min a 12 h. *Disponível* = espaço ativo sem bloqueio confirmado na faixa. Acessível também ao Visitante (o ERE restringe a gestores autenticados) |
-| Bloqueio de sobreposição | `sobrepoe`, `temConflito`, `sugerirHorarios` | RF03, RN01 | Intervalo semiaberto `[início, fim)`: encostar não conflita. No pedido bloqueiam reservas Pendentes e Confirmadas e reuniões internas. Sugere até 3 horários livres de mesma duração (grade de 1 h, 08:00–18:00). Revalida no envio e na aprovação |
+| Consulta de disponibilidade | `ReservaPasso1`, `Calendario`, `horariosLivres` | RF02, UC02 | Primeiro o espaço, depois a data (calendário ou digitada; não pode ser passada) e então os inícios e términos livres daquele espaço, 07:00–22:00 em passos de 30 min, duração de 30 min a 12 h. Acessível também ao Visitante (o ERE restringe a gestores autenticados) |
+| Bloqueio de sobreposição | `sobrepoe`, `temConflito`, `faixasOcupadas`, `proximaDataLivre` | RF03, RN01 | Intervalo semiaberto `[início, fim)`: encostar não conflita. Reservas Pendentes e Confirmadas e reuniões internas não aparecem como horário escolhível. Dia lotado é riscado no calendário e oferece a próxima data livre. Revalida no envio e na aprovação |
 | Solicitação de reserva | `ReservaPasso1`–`ReservaConfirmacao`, `reserva/criar` | RF04, RN02, UC03 | 3 passos. Cria reserva `Pendente`, grava histórico, dispara e-mail simulado e cadastra o solicitante se o e-mail for novo. Capacidade excedida gera alerta sem bloquear o envio (`BLOQUEAR_CAPACIDADE = false`) |
 | Fila de aprovação | `GestorFila`, `ModalRecusa`, `reserva/decidir` | RF05, RN02, UC04 | Aprovar ou recusar. A aprovação revalida conflito (confirmadas e reuniões). A recusa exige justificativa (mín. 10 caracteres), com motivo sugerido para capacidade insuficiente. Indicadores: Pendentes, Confirmadas no mês, Espaços ativos |
 | Cadastro de solicitantes | `GestorSolicitantes`, `SolicitanteFormulario` | RF06, UC05 | Tipos Empreendedor, Residente, Visitante, Instituição; e-mail único; busca por nome, e-mail ou empresa |
@@ -69,16 +69,15 @@ Os símbolos ficam nos módulos descritos na seção 6: regras puras em `src/dom
 | `DURACAO_VISITA_MIN` | `90` | Término da visita = início + 90 min |
 | `BLOQUEAR_CAPACIDADE` | `false` | `true` impede o envio acima da capacidade |
 | `FERIADOS` | `[]` | Datas `aaaa-mm-dd` excluídas dos dias úteis |
-| `JANELA_SUGESTOES` | 08:00–18:00, passo 60 min, máx. 3 | Grade de horários sugeridos |
 | `VITE_HOJE_SIMULADO` | `2026-10-14` | "Hoje" da demonstração (ver §4) |
 
 ```mermaid
 flowchart TD
-  A["Consultar data e faixa de horário"] --> B["Espaços: Disponível ou Indisponível"]
-  B --> C{"Reservar: sobreposição com pendente, confirmada ou reunião?"}
-  C -->|conflito| D["Alerta + até 3 horários livres sugeridos"]
-  D --> A
-  C -->|livre| E["Dados do solicitante e finalidade"]
+  A["Escolher o espaço e a data"] --> B["Horários livres do espaço"]
+  B --> C["Escolher início e término livres"]
+  B -->|dia lotado| A
+  D["Aviso de horário ocupado"] --> B
+  C --> E["Dados do solicitante e finalidade"]
   E --> F{"Revalidação no envio"}
   F -->|conflito| D
   F -->|livre| G["Reserva Pendente + histórico + e-mail simulado"]
@@ -177,8 +176,8 @@ A validação ocorre no cliente (`autenticar`) e não constitui segurança.
 
 | Cenário | Passos | Resultado esperado |
 | --- | --- | --- |
-| Conflito de horário (RF03/RN01) | Visitante → *Espaços* → manter 12/11/2026 14:00–15:00 → *Consultar* → *Reservar* na Sala de Reunião | Alerta de conflito com a reserva pendente R-001 e sugestões 13:00–14:00, 15:00–16:00 e 16:00–17:00. A Sala de Reunião 1 (Coworking) aparece *Indisponível* (reunião interna) |
-| Alerta de capacidade (RF04) | Escolher a sugestão 13:00–14:00 → *Reservar* na Sala de Reunião (capacidade 16) → informar 20 participantes | Alerta de capacidade, envio permitido. Na fila do Gestor a reserva aparece como "acima da capacidade" |
+| Horário ocupado (RF03/RN01) | Visitante → *Reservar* → Sala de Reunião → data 12/11/2026 | A linha de horários mostra "ocupado" com a faixa 14:00 – 15:00 (reserva pendente R-001) e 14:00 não aparece como início |
+| Alerta de capacidade (RF04) | Na mesma tela escolher 13:00 → 14:00 → *Continuar* (Sala de Reunião, capacidade 16) → informar 20 participantes | Alerta de capacidade, envio permitido. Na fila do Gestor a reserva aparece como "acima da capacidade" |
 | Antecedência de visita (RF07/RN03) | Visitante → *Visita técnica* → data 16/10/2026 | Erro de antecedência; primeira data válida: 19/10/2026 |
 | Conflito na aprovação de visita (RF09) | Solicitar visita em 17/11/2026 às 14:00; Gestor → *Visitas técnicas* → *Aprovar* | Aprovação bloqueada: sobrepõe reunião interna (14:00–15:00) |
 | Recusa com justificativa (RN02) | Gestor → *Fila de aprovação* → *Recusar* a reserva R-001 | Justificativa obrigatória (mín. 10 caracteres), com motivo sugerido; o solicitante vê o motivo em *Suas solicitações* (`nilda@empresa.com.br`) |

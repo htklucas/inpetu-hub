@@ -16,9 +16,6 @@ export const FERIADOS: string[] = [];
 
 export const ANTECEDENCIA_VISITA_DIAS_UTEIS = 3;
 
-/** grade de sugestões de horário. */
-export const JANELA_SUGESTOES = { inicio: '08:00', fim: '18:00', passoMin: 60, maximo: 3 };
-
 export const TIPOS_SOLICITANTE: readonly TipoSolicitante[] = ['Empreendedor', 'Residente', 'Visitante', 'Instituição'];
 
 export const TIPOS_ESPACO = ['Auditório', 'Sala de reuniões', 'Sala de mentoria', 'Laboratório', 'Coworking'];

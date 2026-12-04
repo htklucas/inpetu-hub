@@ -4,7 +4,7 @@
  */
 import { type Espaco } from '../config/espacos';
 import { CONTAS_DEMO, PRESTADORES } from './dados';
-import { ANTECEDENCIA_VISITA_DIAS_UTEIS, BASE_RELATORIOS, FERIADOS, JANELA_SUGESTOES } from './dadosAreas';
+import { ANTECEDENCIA_VISITA_DIAS_UTEIS, BASE_RELATORIOS, FERIADOS } from './dadosAreas';
 import { type Estado, type Visita } from './tipos';
 import { type Bloqueio, deMin, emMin, emailNorm, fmtData, hoje, isoDe, pad2, partesISO, soDigitos, somarDias, utcDe } from './regras';
 
@@ -185,22 +185,43 @@ export function espacoDisponivel(e: Pick<Estado, 'reservas' | 'reunioes'>, esp: 
   return esp.ativo && !temConflito(e, { espacoId: esp.id, ...p }, { somenteConfirmados: true });
 }
 
-/** até 3 horários livres de mesma duração, grade de 1 h entre 08:00 e 18:00,
- *  os mais próximos do pedido (empate vai para o mais tarde). */
-export function sugerirHorarios(e: Pick<Estado, 'reservas' | 'reunioes'>, p: PeriodoEspaco): { inicio: string; fim: string }[] {
-  const dur = emMin(p.fim) - emMin(p.inicio);
-  const { inicio: ji, fim: jf, passoMin, maximo } = JANELA_SUGESTOES;
-  const alvo = emMin(p.inicio);
-  const livres: number[] = [];
-  for (let s = emMin(ji); s + dur <= emMin(jf); s += passoMin) {
-    if (s === alvo) continue;
-    if (!temConflito(e, { espacoId: p.espacoId, data: p.data, inicio: deMin(s), fim: deMin(s + dur) })) livres.push(s);
+export interface HorarioLivre {
+  inicio: string;
+  /** Términos possíveis para este início, até o próximo compromisso (máx. 12 h). */
+  fins: string[];
+}
+
+/** Horários que ainda podem ser pedidos num espaço e dia (contam reservas Pendentes, Confirmadas e reuniões: RN01). */
+export function horariosLivres(e: Pick<Estado, 'reservas' | 'reunioes'>, espacoId: string, data: string): HorarioLivre[] {
+  const blocos = bloqueiosDoEspaco(e, espacoId, data);
+  const saida: HorarioLivre[] = [];
+  for (const inicio of HORARIOS) {
+    const fins: string[] = [];
+    for (const fim of HORARIOS) {
+      const dur = emMin(fim) - emMin(inicio);
+      if (dur <= 0) continue;
+      if (dur > 720 || blocos.some((b) => sobrepoe(inicio, fim, b.inicio, b.fim))) break;
+      fins.push(fim);
+    }
+    if (fins.length) saida.push({ inicio, fins });
   }
-  livres.sort((a, b) => Math.abs(a - alvo) - Math.abs(b - alvo) || b - a);
-  return livres
-    .slice(0, maximo)
-    .sort((a, b) => a - b)
-    .map((s) => ({ inicio: deMin(s), fim: deMin(s + dur) }));
+  return saida;
+}
+
+/** Faixas já tomadas no dia, em ordem (sem dizer por quem). */
+export function faixasOcupadas(e: Pick<Estado, 'reservas' | 'reunioes'>, espacoId: string, data: string): { inicio: string; fim: string }[] {
+  return bloqueiosDoEspaco(e, espacoId, data)
+    .map(({ inicio, fim }) => ({ inicio, fim }))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio));
+}
+
+/** Primeiro dia depois de `data` com pelo menos um horário livre (procura até 90 dias). */
+export function proximaDataLivre(e: Pick<Estado, 'reservas' | 'reunioes'>, espacoId: string, data: string): string | null {
+  for (let n = 1; n <= 90; n++) {
+    const dia = somarDias(data, n);
+    if (horariosLivres(e, espacoId, dia).length) return dia;
+  }
+  return null;
 }
 
 /** a visita não pode sobrepor reunião interna nem visita já confirmada. */

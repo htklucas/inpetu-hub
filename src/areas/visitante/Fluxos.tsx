@@ -2,17 +2,18 @@
  * Fluxos do visitante: reserva (3 passos), visita técnica e chamado. Carregado sob demanda (React.lazy) quando o visitante abre um deles.
  */
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, Check, Clock, Search } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import { type Espaco } from '../../config/espacos';
 import { CONTROLADOR, TRATAMENTOS, VERSAO_POLITICA, type IdTratamento } from '../../config/privacidade';
 import { DURACAO_VISITA_MIN } from '../../domain/dados';
 import { BLOQUEAR_CAPACIDADE, CATEGORIAS_CHAMADO, TIPOS_SOLICITANTE } from '../../domain/dadosAreas';
+import { Calendario } from '../../ui/Calendario';
 import { FotoEspaco } from '../../ui/FotoEspaco';
 import { useLoja } from '../../state/loja';
 import { emailNorm, emMin, faixa, fmtData, hoje, nomeDoEspaco, somarMin, validarEmail } from '../../domain/regras';
-import { antecedenciaOk, espacoDisponivel, formatarTelefone, HORARIOS, limpar, mascaraData, primeiraDataVisita, sugerirHorarios, temConflito, validarDataBR, validarDataReserva, validarInteiroMin1, validarNome, validarObrigatorio, validarPeriodo, validarTelefoneOpcional, validarTexto10 } from '../../domain/regrasAreas';
+import { antecedenciaOk, faixasOcupadas, formatarTelefone, HORARIOS, horariosLivres, limpar, mascaraData, primeiraDataVisita, proximaDataLivre, temConflito, validarDataBR, validarDataReserva, validarInteiroMin1, validarNome, validarObrigatorio, validarTelefoneOpcional, validarTexto10 } from '../../domain/regrasAreas';
 import { type AceiteLegal, type TipoSolicitante } from '../../domain/tipos';
-import { Alerta, Botao, CampoTexto, Chip, EstadoVazio, Pagina, Tag, TagStatus } from '../../ui/componentes';
+import { Alerta, Botao, CampoTexto, Pagina, TagStatus } from '../../ui/componentes';
 import { CampoSelect, CampoTextarea, type Erros, focarPrimeiroErro, soComMensagem } from '../../ui/componentesAreas';
 import { type DadosReserva, type RascunhoReserva, type TelaVisitante } from './tipos';
 
@@ -31,40 +32,21 @@ function Passos({ atual, itens }: { atual: number; itens: string[] }) {
   );
 }
 
-// ── Card Espaço ──────────────────────────────────────────────────────────────
-function CartaoEspaco({
-  espaco,
-  disponivel,
-  onReservar,
-  destacado = false,
-}: {
-  espaco: Espaco;
-  disponivel: boolean;
-  onReservar: () => void;
-  destacado?: boolean;
-}) {
+// ── Cartão de espaço (escolha no passo 1) ────────────────────────────────────
+function OpcaoEspaco({ espaco, escolhido, onEscolher }: { espaco: Espaco; escolhido: boolean; onEscolher: () => void }) {
   return (
-    <article className={`ip-card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 ${destacado ? 'ip-card-destaque' : ''}`}>
-      <div className="ip-foto">
+    <button type="button" className="ip-opcao" aria-pressed={escolhido} disabled={!espaco.ativo} data-espaco={espaco.id} onClick={onEscolher}>
+      <span className="ip-miniatura">
         <FotoEspaco espaco={espaco} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h3 className="text-lg font-bold">{espaco.nome}</h3>
-          <Tag tom={disponivel ? 'ok' : 'erro'}>{disponivel ? 'Disponível' : 'Indisponível'}</Tag>
-        </div>
-        <p className="ip-t13 mt-1.5 font-medium text-ip-muted">
-          Capacidade: {espaco.capacidade} pessoas · {espaco.tipo}
-        </p>
-        {espaco.mobiliario && espaco.mobiliario.length > 0 && <p className="ip-t13 mt-1 text-ip-muted">{espaco.mobiliario.join(' · ')}</p>}
-        <p className="ip-t13 mt-1 text-ip-muted">{espaco.recursos.length ? espaco.recursos.join(' · ') : 'Sem recursos cadastrados'}</p>
-      </div>
-      <div className="sm:shrink-0">
-        <Botao variante="primario" desabilitado={!disponivel} onClick={onReservar} className="w-full sm:w-auto">
-          {disponivel ? 'Reservar' : 'Indisponível'}
-        </Botao>
-      </div>
-    </article>
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-bold">{espaco.nome}</span>
+        <span className="ip-t13 block text-ip-muted">
+          {espaco.capacidade} pessoas · {espaco.tipo}
+        </span>
+        {!espaco.ativo && <span className="ip-t13 block font-semibold text-ip-bad">Indisponível</span>}
+      </span>
+    </button>
   );
 }
 
@@ -203,7 +185,9 @@ function Confirmacao({
   );
 }
 
-/* ── 1 · Espaço e horário  (+ 1b · Conflito de horário) ─────────────────────── */
+/* ── 1 · Espaço e horário: primeiro o espaço, depois a data e os horários livres dele ── */
+
+const rotuloDuracao = (min: number) => `${min >= 60 ? `${Math.floor(min / 60)} h` : ''}${min % 60 ? `${min >= 60 ? ' ' : ''}${min % 60} min` : ''}`;
 
 export function ReservaPasso1({
   rascunho,
@@ -215,134 +199,221 @@ export function ReservaPasso1({
   irPara: (t: TelaVisitante) => void;
 }) {
   const { estado } = useLoja();
-  const [erros, setErros] = useState<{ data?: string; periodo?: string }>({});
-  const { filtros, consulta, conflito } = rascunho;
+  const { filtros, conflito, espacoId } = rascunho;
+  const esp = estado.espacos.find((x) => x.id === espacoId && x.ativo);
+  const [escolhendo, setEscolhendo] = useState(!esp);
+  const [tentou, setTentou] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const tituloData = useRef<HTMLHeadingElement>(null);
+  const focarData = useRef(false);
+  const focarEspaco = useRef(false);
 
-  const mudarFiltro = (campo: 'data' | 'inicio' | 'fim', valor: string) =>
-    setRascunho((r) => ({ ...r, filtros: { ...r.filtros, [campo]: valor }, conflito: null }));
+  const validacao = validarDataReserva(filtros.data);
+  const data = validacao.erro ? null : validacao.iso;
+  const livres = esp && data ? horariosLivres(estado, esp.id, data) : [];
+  const ocupadas = esp && data ? faixasOcupadas(estado, esp.id, data) : [];
+  const escolhido = livres.find((h) => h.inicio === filtros.inicio);
+  const fim = escolhido?.fins.includes(filtros.fim) ? filtros.fim : '';
+  const seguinte = esp && data && !livres.length ? proximaDataLivre(estado, esp.id, data) : null;
+  // O erro da data aparece quando o texto está completo ou quando a pessoa tenta continuar.
+  const erroData = validacao.erro && (tentou || filtros.data.length === 10) ? validacao.erro : undefined;
 
-  const consultar = () => {
-    const d = validarDataReserva(filtros.data);
-    const p = validarPeriodo(filtros.inicio, filtros.fim);
-    setErros({ data: d.erro ?? undefined, periodo: p ?? undefined });
-    if (d.erro || p) {
-      focarPrimeiroErro(['f-data', 'f-fim'], { 'f-data': d.erro ?? '', 'f-fim': p ?? '' }); // o leitor de tela lê o erro ao focar o campo
-      return;
+  useEffect(() => {
+    if (focarData.current && !escolhendo) {
+      focarData.current = false;
+      tituloData.current?.focus();
     }
-    setRascunho((r) => ({ ...r, consulta: { data: d.iso as string, inicio: filtros.inicio, fim: filtros.fim }, conflito: null, espacoId: null }));
+    if (focarEspaco.current && escolhendo) {
+      focarEspaco.current = false;
+      document.querySelector<HTMLElement>('[data-espaco][aria-pressed="true"]')?.focus();
+    }
+  }, [escolhendo]);
+
+  /** Troca espaço ou data e mantém o horário só se ele continuar livre. */
+  const aplicar = (novoEspaco: string | null, textoData: string) => {
+    const v = validarDataReserva(textoData);
+    let { inicio, fim: termino } = filtros;
+    let mensagem = '';
+    if (novoEspaco && !v.erro && inicio) {
+      const h = horariosLivres(estado, novoEspaco, v.iso as string).find((x) => x.inicio === inicio);
+      if (!h || (termino && !h.fins.includes(termino))) {
+        mensagem = `O horário ${termino ? faixa(inicio, termino) : inicio} não está livre nesta combinação. Escolha outro.`;
+        inicio = '';
+        termino = '';
+      }
+    }
+    setAviso(mensagem);
+    setRascunho((r) => ({ ...r, espacoId: novoEspaco, filtros: { data: textoData, inicio, fim: termino }, consulta: null, conflito: null }));
   };
 
-  const reservar = (esp: Espaco) => {
-    if (!consulta) return;
-    if (consulta.data < hoje()) {
-      setErros({ data: 'A data não pode estar no passado.' });
+  const escolherEspaco = (id: string) => {
+    focarData.current = true;
+    setEscolhendo(false);
+    aplicar(id, filtros.data);
+  };
+
+  const escolherHora = (inicio: string, termino: string) => {
+    setAviso('');
+    setRascunho((r) => ({ ...r, filtros: { ...r.filtros, inicio, fim: termino }, consulta: null, conflito: null }));
+  };
+
+  const continuar = () => {
+    setTentou(true);
+    const alvo = !esp ? '[data-espaco]:not(:disabled)' : !data ? '#f-data' : !escolhido ? '[data-inicio]' : !fim ? '[data-fim]' : null;
+    if (alvo) {
+      setAviso(!esp ? 'Escolha um espaço.' : !data ? '' : !escolhido ? 'Escolha o horário de início.' : 'Escolha o horário de término.');
+      window.setTimeout(() => (document.querySelector<HTMLElement>(alvo) ?? document.getElementById('f-data'))?.focus(), 0);
       return;
     }
-    const periodo = { espacoId: esp.id, ...consulta };
-    const bloco = temConflito(estado, periodo);
-    if (bloco) {
-      setRascunho((r) => ({ ...r, conflito: { espacoId: esp.id, bloco, sugestoes: sugerirHorarios(estado, periodo) } }));
-      return;
-    }
-    setRascunho((r) => ({ ...r, espacoId: esp.id, conflito: null }));
+    setRascunho((r) => ({ ...r, consulta: { data: data as string, inicio: filtros.inicio, fim }, conflito: null }));
     irPara('reserva2');
   };
 
-  const escolherHorario = (s: { inicio: string; fim: string }) => {
-    setErros({});
-    setRascunho((r) => ({
-      ...r,
-      filtros: { ...r.filtros, inicio: s.inicio, fim: s.fim },
-      consulta: r.consulta ? { ...r.consulta, inicio: s.inicio, fim: s.fim } : r.consulta,
-      conflito: null,
-    }));
-  };
-
-  const espacoConflito = conflito ? estado.espacos.find((x) => x.id === conflito.espacoId) : undefined;
-  const duracao = consulta ? emMin(consulta.fim) - emMin(consulta.inicio) : 0;
-
   return (
-    <Pagina titulo="Reservar espaço" subtitulo="Escolha a data e o horário e veja quais espaços estão livres. Toda reserva passa por aprovação do Gestor.">
+    <Pagina titulo="Reservar espaço" subtitulo="Escolha o espaço, a data e um horário livre. Toda reserva passa por aprovação do Gestor.">
       <div className="ip-cols">
-        <div className="ip-main flex flex-col gap-6">
+        <form
+          noValidate
+          className="ip-main flex flex-col gap-6"
+          onSubmit={(ev: React.FormEvent<HTMLFormElement>) => {
+            ev.preventDefault();
+            continuar();
+          }}
+        >
           <Passos atual={0} itens={PASSOS_RESERVA} />
 
-          <form
-            className="ip-card p-4 sm:p-5"
-            onSubmit={(ev: React.FormEvent<HTMLFormElement>) => {
-              ev.preventDefault();
-              consultar();
-            }}
-          >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
-              <CampoTexto id="f-data" rotulo="Data" obrigatorio valor={filtros.data} onMudar={(v) => mudarFiltro('data', v)} mascara={mascaraData} placeholder="dd/mm/aaaa" inputMode="numeric" maxLength={10} erro={erros.data} />
-              <CampoSelect id="f-inicio" rotulo="Início" obrigatorio valor={filtros.inicio} onMudar={(v) => mudarFiltro('inicio', v)} opcoes={HORARIOS} />
-              <CampoSelect id="f-fim" rotulo="Fim" obrigatorio valor={filtros.fim} onMudar={(v) => mudarFiltro('fim', v)} opcoes={HORARIOS} erro={erros.periodo} />
-              <div className="flex flex-col gap-1.5">
-                <span className="hidden text-xs lg:block" aria-hidden="true">
-                  &nbsp;
-                </span>
-                <Botao tipo="submit" bloco>
-                  <Search size={16} aria-hidden="true" />
-                  Consultar
-                </Botao>
-              </div>
-            </div>
-          </form>
-
-          {conflito && espacoConflito && consulta && (
-            <div className="flex flex-col gap-4">
-              <Alerta tom="erro" titulo="Conflito de horário">
-                A {espacoConflito.nome} já possui {conflito.bloco.origem === 'reuniao' ? 'uma reunião interna' : 'uma reserva'} nesta faixa ({faixa(conflito.bloco.inicio, conflito.bloco.fim)}). Escolha um dos
-                horários livres abaixo ou outro espaço.
-              </Alerta>
-              <section className="ip-card p-4 sm:p-5" aria-labelledby="h-sugestoes">
-                <h2 id="h-sugestoes" className="ip-h2">
-                  Horários livres sugeridos
-                </h2>
-                <p className="ip-t13 mt-1 text-ip-muted">
-                  {espacoConflito.nome} · {fmtData(consulta.data)} · mesma duração do pedido ({duracao % 60 === 0 ? `${duracao / 60} h` : `${duracao} min`})
-                </p>
-                {conflito.sugestoes.length > 0 ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {conflito.sugestoes.map((s) => (
-                      <Chip key={s.inicio} onClick={() => escolherHorario(s)}>
-                        <Clock size={14} aria-hidden="true" />
-                        {faixa(s.inicio, s.fim)}
-                      </Chip>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-3 text-sm text-ip-muted">Não há horários livres com essa duração neste dia. Tente outra data ou outro espaço.</p>
-                )}
-              </section>
-            </div>
+          {conflito && (
+            <Alerta tom="erro" titulo="Esse horário acabou de ser ocupado">
+              A faixa {faixa(conflito.inicio, conflito.fim)} já tem {conflito.origem === 'reuniao' ? 'uma reunião interna' : 'outra reserva'}. Escolha um dos horários livres abaixo.
+            </Alerta>
           )}
 
-          <section aria-labelledby="h-espacos" className="flex flex-col gap-4">
-            <h2 id="h-espacos" className="ip-h2">
-              Espaços
-            </h2>
-            {consulta ? (
-              estado.espacos.map((esp) => (
-                <CartaoEspaco
-                  key={esp.id}
-                  espaco={esp}
-                  disponivel={espacoDisponivel(estado, esp, consulta)}
-                  destacado={conflito?.espacoId === esp.id}
-                  onReservar={() => reservar(esp)}
-                />
-              ))
+          <section aria-labelledby="h-espaco" className="ip-card p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="h-espaco" className="ip-h2">
+                Espaço
+              </h2>
+              {esp && !escolhendo && (
+                <Botao
+                  variante="fantasma"
+                  pequeno
+                  onClick={() => {
+                    focarEspaco.current = true;
+                    setEscolhendo(true);
+                  }}
+                >
+                  Trocar espaço
+                </Botao>
+              )}
+            </div>
+            {esp && !escolhendo ? (
+              <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="ip-foto">
+                  <FotoEspaco espaco={esp} />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-lg font-bold">{esp.nome}</p>
+                  <p className="ip-t13 mt-1 font-medium text-ip-muted">
+                    Capacidade: {esp.capacidade} pessoas · {esp.tipo}
+                  </p>
+                  {esp.mobiliario && esp.mobiliario.length > 0 && <p className="ip-t13 mt-1 text-ip-muted">{esp.mobiliario.join(' · ')}</p>}
+                  <p className="ip-t13 mt-1 text-ip-muted">{esp.recursos.length ? esp.recursos.join(' · ') : 'Sem recursos cadastrados'}</p>
+                </div>
+              </div>
             ) : (
-              <EstadoVazio titulo="Informe data e horário" texto="Preencha os filtros e clique em Consultar para ver os espaços." />
+              <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                {estado.espacos.map((x) => (
+                  <li key={x.id} className="flex">
+                    <OpcaoEspaco espaco={x} escolhido={x.id === espacoId} onEscolher={() => escolherEspaco(x.id)} />
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
-        </div>
+
+          <section aria-labelledby="h-data" className="ip-card p-4 sm:p-5">
+            <h2 id="h-data" ref={tituloData} tabIndex={-1} className="ip-h2">
+              Data
+            </h2>
+            {esp ? (
+              <div className="mt-3 flex flex-col gap-4">
+                <CampoTexto id="f-data" rotulo="Data da reserva" obrigatorio valor={filtros.data} onMudar={(v) => aplicar(esp.id, v)} mascara={mascaraData} placeholder="dd/mm/aaaa" inputMode="numeric" maxLength={10} erro={erroData} dica="Digite ou escolha no calendário." className="max-w-sm" />
+                <Calendario valor={data} minimo={hoje()} onEscolher={(iso) => aplicar(esp.id, fmtData(iso))} semVaga={(iso) => !horariosLivres(estado, esp.id, iso).length} />
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-ip-muted">Escolha um espaço para ver o calendário.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="h-horario" className="ip-card p-4 sm:p-5">
+            <h2 id="h-horario" className="ip-h2">
+              Horários livres
+            </h2>
+            <p role="status" className={aviso ? 'ip-t13 mt-2 font-semibold text-ip-warn' : 'sr-only'}>
+              {aviso}
+            </p>
+            {!esp || !data ? (
+              <p className="mt-2 text-sm text-ip-muted">{!esp ? 'Escolha um espaço e uma data.' : 'Escolha uma data para ver os horários.'}</p>
+            ) : (
+              <>
+                <p className="ip-t13 mt-1 text-ip-muted" aria-live="polite">
+                  {esp.nome} · {fmtData(data)}
+                  {ocupadas.length > 0 && ` · ocupado: ${ocupadas.map((o) => faixa(o.inicio, o.fim)).join(', ')}`}
+                </p>
+                {livres.length === 0 ? (
+                  <div className="ip-caixa mt-3">
+                    <p className="text-sm font-semibold">Não há horários livres neste dia</p>
+                    <p className="ip-t13 mt-1 text-ip-muted">Escolha outra data no calendário ou troque de espaço.</p>
+                    {seguinte && (
+                      <div className="mt-3">
+                        <Botao variante="secundario" pequeno onClick={() => aplicar(esp.id, fmtData(seguinte))}>
+                          Ir para {fmtData(seguinte)}
+                        </Botao>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <p className="mt-4 text-xs font-medium text-ip-muted" id="rot-inicio">
+                      Início
+                    </p>
+                    <div className="ip-horas mt-2" role="group" aria-labelledby="rot-inicio">
+                      {livres.map((h) => (
+                        <button key={h.inicio} type="button" data-inicio className="ip-chip justify-center" aria-pressed={h.inicio === filtros.inicio} onClick={() => escolherHora(h.inicio, h.fins.includes(filtros.fim) ? filtros.fim : '')}>
+                          {h.inicio}
+                        </button>
+                      ))}
+                    </div>
+                    {escolhido && (
+                      <>
+                        <p className="mt-4 text-xs font-medium text-ip-muted" id="rot-fim">
+                          Término (início às {escolhido.inicio})
+                        </p>
+                        <div className="ip-horas mt-2" role="group" aria-labelledby="rot-fim">
+                          {escolhido.fins.map((f) => (
+                            <button key={f} type="button" data-fim className="ip-chip flex-col justify-center !gap-0" aria-pressed={f === fim} onClick={() => escolherHora(escolhido.inicio, f)}>
+                              <span>{f}</span>
+                              <span className="text-xs font-normal">{rotuloDuracao(emMin(f) - emMin(escolhido.inicio))}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </section>
+
+          <div className="flex flex-wrap justify-end gap-3">
+            <Botao tipo="submit">Continuar</Botao>
+          </div>
+        </form>
         <PainelResumo
           linhas={[
-            { rotulo: 'Espaço', valor: 'Escolha um espaço' },
-            { rotulo: 'Data', valor: consulta ? fmtData(consulta.data) : '—' },
-            { rotulo: 'Horário', valor: consulta ? faixa(consulta.inicio, consulta.fim) : '—' },
+            { rotulo: 'Espaço', valor: esp ? esp.nome : 'Escolha um espaço' },
+            { rotulo: 'Data', valor: data ? fmtData(data) : '—' },
+            { rotulo: 'Horário', valor: escolhido && fim ? faixa(escolhido.inicio, fim) : '—' },
             { rotulo: 'Status', valor: 'Pendente de aprovação' },
           ]}
           aviso="Toda solicitação passa por aprovação do Gestor."
@@ -416,7 +487,7 @@ export function ReservaPasso2({
     const periodo = { espacoId: esp.id, ...consulta };
     const bloco = temConflito(estado, periodo);
     if (bloco) {
-      setRascunho((r) => ({ ...r, conflito: { espacoId: esp.id, bloco, sugestoes: sugerirHorarios(estado, periodo) } }));
+      setRascunho((r) => ({ ...r, filtros: { ...r.filtros, inicio: '', fim: '' }, consulta: null, conflito: bloco }));
       irPara('reserva1');
       return;
     }
